@@ -8,6 +8,7 @@
 
 - `review.jsonl`: the commands of an independent adversarial review (another agent) that broke the first resolver's "zero negated executions" result, deduplicated. The engine's author assigned the expected outcomes from the language, before changing the engine, and then fixed the engine against them: a regression set, not an unbiased measure. `"origin": "review"`.
 
+- `review2.jsonl`: the commands of a second independent review (152, plus 6 follow-ups). First run against the unfixed engine: 16 wrong of 152. Fixed against since, so a regression set. Expected outcomes follow the reviewer's.
 - `blind.jsonl`: 87 commands hand-written by the engine's author after the review fixes and committed before their first run, recorded in `docs/reports/wp-00-blind-first-run.txt`. Only that first run is unbiased; do not tune on the split.
 
 `"outcome": "notExecuted"` accepts any answer that runs nothing.

@@ -12,3 +12,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: SemVer.
 
 ### Fixed
 - Negations split by apostrophes or word order, statement forms, altered numbers and plural commands no longer execute, after an independent review found that they did.
+- A corrected verb, a question or a repeated word now asks (`uncertain`) instead of running; leftover negations and numbers beside symbols are refused.
