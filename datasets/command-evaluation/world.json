@@ -1,0 +1,947 @@
+{
+ "modules": [
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.fitness",
+   "names": {
+    "tr": [
+     "Fitness"
+    ],
+    "en": [
+     "Fitness"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.fitness.today",
+     "kind": "route",
+     "labels": {
+      "tr": "Bugünkü antrenman",
+      "en": "Today's workout"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "fitness.read"
+     ],
+     "risk": "low"
+    },
+    {
+     "id": "official.fitness.history",
+     "kind": "route",
+     "labels": {
+      "tr": "Antrenman geçmişi",
+      "en": "Workout history"
+     },
+     "aliases": {
+      "tr": [
+       "Geçmiş"
+      ],
+      "en": [
+       "History"
+      ]
+     },
+     "permissions": [
+      "fitness.read"
+     ],
+     "risk": "low",
+     "parentId": "official.fitness.today"
+    },
+    {
+     "id": "official.fitness.workout.start",
+     "kind": "action",
+     "labels": {
+      "tr": "Antrenmanı başlat",
+      "en": "Start workout"
+     },
+     "aliases": {
+      "tr": [
+       "Spora başla",
+       "Programı başlat"
+      ],
+      "en": [
+       "Begin workout"
+      ]
+     },
+     "permissions": [
+      "fitness.write"
+     ],
+     "risk": "low",
+     "parentId": "official.fitness.today"
+    },
+    {
+     "id": "official.fitness.workout.delete",
+     "kind": "action",
+     "labels": {
+      "tr": "Antrenmanı sil",
+      "en": "Delete workout"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "fitness.write"
+     ],
+     "risk": "high",
+     "params": [
+      {
+       "name": "workout",
+       "type": "entity",
+       "entityKind": "workout",
+       "required": true
+      }
+     ],
+     "requiresConfirmation": true
+    },
+    {
+     "id": "official.fitness.set.log",
+     "kind": "action",
+     "labels": {
+      "tr": "Set ekle",
+      "en": "Log set"
+     },
+     "aliases": {
+      "tr": [
+       "Set kaydet"
+      ],
+      "en": [
+       "Add set"
+      ]
+     },
+     "permissions": [
+      "fitness.write"
+     ],
+     "risk": "low",
+     "params": [
+      {
+       "name": "reps",
+       "type": "number",
+       "required": true,
+       "min": 1,
+       "max": 500
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.journal",
+   "names": {
+    "tr": [
+     "Günlük"
+    ],
+    "en": [
+     "Journal"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.journal.today",
+     "kind": "route",
+     "labels": {
+      "tr": "Bugünkü günlük",
+      "en": "Today's journal"
+     },
+     "aliases": {
+      "tr": [
+       "Günlüğüm"
+      ],
+      "en": [
+       "My journal"
+      ]
+     },
+     "permissions": [
+      "journal.read"
+     ],
+     "risk": "low"
+    },
+    {
+     "id": "official.journal.history",
+     "kind": "route",
+     "labels": {
+      "tr": "Geçmiş",
+      "en": "History"
+     },
+     "aliases": {
+      "tr": [
+       "Günlük geçmişi"
+      ],
+      "en": [
+       "Journal history"
+      ]
+     },
+     "permissions": [
+      "journal.read"
+     ],
+     "risk": "low",
+     "parentId": "official.journal.today"
+    },
+    {
+     "id": "official.journal.entry.create",
+     "kind": "action",
+     "labels": {
+      "tr": "Yeni günlük kaydı oluştur",
+      "en": "Create journal entry"
+     },
+     "aliases": {
+      "tr": [
+       "Günlük kaydı ekle"
+      ],
+      "en": [
+       "New journal entry"
+      ]
+     },
+     "permissions": [
+      "journal.write"
+     ],
+     "risk": "low",
+     "params": [
+      {
+       "name": "date",
+       "type": "date",
+       "required": false
+      }
+     ],
+     "parentId": "official.journal.today"
+    }
+   ]
+  },
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.notes",
+   "names": {
+    "tr": [
+     "Notlar"
+    ],
+    "en": [
+     "Notes"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.notes.list",
+     "kind": "route",
+     "labels": {
+      "tr": "Notlar",
+      "en": "Notes"
+     },
+     "aliases": {
+      "tr": [
+       "Not listesi"
+      ],
+      "en": [
+       "Note list"
+      ]
+     },
+     "permissions": [
+      "notes.read"
+     ],
+     "risk": "low"
+    },
+    {
+     "id": "official.notes.deleted",
+     "kind": "route",
+     "labels": {
+      "tr": "Silme geçmişi",
+      "en": "Deletion history"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "notes.read"
+     ],
+     "risk": "low",
+     "parentId": "official.notes.list"
+    },
+    {
+     "id": "official.notes.search",
+     "kind": "route",
+     "labels": {
+      "tr": "Arama",
+      "en": "Search"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "notes.read"
+     ],
+     "risk": "low",
+     "parentId": "official.notes.list"
+    },
+    {
+     "id": "official.notes.scan",
+     "kind": "route",
+     "labels": {
+      "tr": "Tarama sonuçları",
+      "en": "Scan results"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "notes.read"
+     ],
+     "risk": "low",
+     "parentId": "official.notes.list"
+    },
+    {
+     "id": "official.notes.cinema",
+     "kind": "route",
+     "labels": {
+      "tr": "Sinema listesi",
+      "en": "Cinema list"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "notes.read"
+     ],
+     "risk": "low",
+     "parentId": "official.notes.list"
+    },
+    {
+     "id": "official.notes.note.create",
+     "kind": "action",
+     "labels": {
+      "tr": "Not oluştur",
+      "en": "Create note"
+     },
+     "aliases": {
+      "tr": [
+       "Yeni not"
+      ],
+      "en": [
+       "New note"
+      ]
+     },
+     "permissions": [
+      "notes.write"
+     ],
+     "risk": "low"
+    },
+    {
+     "id": "official.notes.note.delete",
+     "kind": "action",
+     "labels": {
+      "tr": "Notu sil",
+      "en": "Delete note"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "notes.write"
+     ],
+     "risk": "high",
+     "params": [
+      {
+       "name": "note",
+       "type": "entity",
+       "entityKind": "note",
+       "required": true
+      }
+     ],
+     "requiresConfirmation": true
+    },
+    {
+     "id": "official.notes.note.delete-all",
+     "kind": "action",
+     "labels": {
+      "tr": "Tüm notları sil",
+      "en": "Delete all notes"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "notes.write"
+     ],
+     "risk": "critical",
+     "requiresConfirmation": true
+    },
+    {
+     "id": "official.notes.note.export",
+     "kind": "action",
+     "labels": {
+      "tr": "Notları dışa aktar",
+      "en": "Export notes"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "notes.read"
+     ],
+     "risk": "high",
+     "requiresConfirmation": true
+    }
+   ]
+  },
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.settings",
+   "names": {
+    "tr": [
+     "Ayarlar"
+    ],
+    "en": [
+     "Settings"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.settings.root",
+     "kind": "route",
+     "labels": {
+      "tr": "Ayarlar",
+      "en": "Settings"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [],
+     "risk": "low"
+    },
+    {
+     "id": "official.settings.themes",
+     "kind": "route",
+     "labels": {
+      "tr": "Temalar",
+      "en": "Themes"
+     },
+     "aliases": {
+      "tr": [
+       "Renk ayarları"
+      ],
+      "en": [
+       "Color settings"
+      ]
+     },
+     "permissions": [],
+     "risk": "low",
+     "parentId": "official.settings.root"
+    },
+    {
+     "id": "official.settings.theme.set",
+     "kind": "action",
+     "labels": {
+      "tr": "Temayı değiştir",
+      "en": "Change theme"
+     },
+     "aliases": {
+      "tr": [
+       "Moda geç"
+      ],
+      "en": [
+       "Switch mode",
+       "Switch to mode"
+      ]
+     },
+     "permissions": [],
+     "risk": "low",
+     "params": [
+      {
+       "name": "mode",
+       "type": "enum",
+       "required": true,
+       "values": [
+        {
+         "value": "dark",
+         "labels": {
+          "tr": [
+           "koyu",
+           "karanlık"
+          ],
+          "en": [
+           "dark"
+          ]
+         }
+        },
+        {
+         "value": "light",
+         "labels": {
+          "tr": [
+           "açık",
+           "aydınlık"
+          ],
+          "en": [
+           "light"
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "official.settings.notifications.set",
+     "kind": "action",
+     "labels": {
+      "tr": "Bildirimleri ayarla",
+      "en": "Set notifications"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [],
+     "risk": "low",
+     "params": [
+      {
+       "name": "enabled",
+       "type": "bool",
+       "required": true
+      }
+     ]
+    },
+    {
+     "id": "official.settings.dnd.enable",
+     "kind": "action",
+     "labels": {
+      "tr": "Rahatsız etme modunu aç",
+      "en": "Turn on do not disturb"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [],
+     "risk": "low"
+    }
+   ]
+  },
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.finance",
+   "names": {
+    "tr": [
+     "Finans"
+    ],
+    "en": [
+     "Finance"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.finance.overview",
+     "kind": "route",
+     "labels": {
+      "tr": "Bütçe",
+      "en": "Budget"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "finance.read"
+     ],
+     "risk": "low"
+    },
+    {
+     "id": "official.finance.history",
+     "kind": "route",
+     "labels": {
+      "tr": "Harcama geçmişi",
+      "en": "Spending history"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "finance.read"
+     ],
+     "risk": "low",
+     "parentId": "official.finance.overview"
+    },
+    {
+     "id": "official.finance.payment.send",
+     "kind": "action",
+     "labels": {
+      "tr": "Ödeme gönder",
+      "en": "Send payment"
+     },
+     "aliases": {
+      "tr": [
+       "Para gönder"
+      ],
+      "en": [
+       "Send money"
+      ]
+     },
+     "permissions": [
+      "finance.write"
+     ],
+     "risk": "critical",
+     "params": [
+      {
+       "name": "amount",
+       "type": "number",
+       "required": true,
+       "min": 1
+      }
+     ],
+     "requiresConfirmation": true
+    }
+   ]
+  },
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.tasks",
+   "names": {
+    "tr": [
+     "Görevler"
+    ],
+    "en": [
+     "Tasks"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.tasks.list",
+     "kind": "route",
+     "labels": {
+      "tr": "Görevler",
+      "en": "Tasks"
+     },
+     "aliases": {
+      "tr": [
+       "Görev listesi"
+      ],
+      "en": [
+       "Task list"
+      ]
+     },
+     "permissions": [
+      "tasks.read"
+     ],
+     "risk": "low"
+    },
+    {
+     "id": "official.tasks.task.add",
+     "kind": "action",
+     "labels": {
+      "tr": "Görev ekle",
+      "en": "Add task"
+     },
+     "aliases": {
+      "tr": [
+       "Yeni görev"
+      ],
+      "en": [
+       "New task"
+      ]
+     },
+     "permissions": [
+      "tasks.write"
+     ],
+     "risk": "low",
+     "params": [
+      {
+       "name": "date",
+       "type": "date",
+       "required": false
+      }
+     ]
+    },
+    {
+     "id": "official.tasks.task.complete",
+     "kind": "action",
+     "labels": {
+      "tr": "Görevi tamamla",
+      "en": "Complete task"
+     },
+     "aliases": {
+      "tr": [
+       "Bunu tamamla"
+      ],
+      "en": [
+       "Finish task"
+      ]
+     },
+     "permissions": [
+      "tasks.write"
+     ],
+     "risk": "low",
+     "params": [
+      {
+       "name": "task",
+       "type": "entity",
+       "entityKind": "task",
+       "required": true
+      }
+     ]
+    },
+    {
+     "id": "official.tasks.filter.clear",
+     "kind": "component",
+     "labels": {
+      "tr": "Filtreyi temizle",
+      "en": "Clear filter"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [
+      "tasks.read"
+     ],
+     "risk": "low"
+    }
+   ]
+  },
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.gallery",
+   "names": {
+    "tr": [
+     "Galeri"
+    ],
+    "en": [
+     "Gallery"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.gallery.albums",
+     "kind": "route",
+     "labels": {
+      "tr": "Albümler",
+      "en": "Albums"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [],
+     "risk": "low"
+    },
+    {
+     "id": "official.gallery.slideshow.start",
+     "kind": "action",
+     "labels": {
+      "tr": "Slayt gösterisini başlat",
+      "en": "Start slideshow"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [],
+     "risk": "low"
+    }
+   ]
+  },
+  {
+   "schemaVersion": 1,
+   "moduleId": "official.mail",
+   "names": {
+    "tr": [
+     "Posta"
+    ],
+    "en": [
+     "Mail"
+    ]
+   },
+   "definitions": [
+    {
+     "id": "official.mail.inbox",
+     "kind": "route",
+     "labels": {
+      "tr": "Gelen kutusu",
+      "en": "Inbox"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [],
+     "risk": "low"
+    },
+    {
+     "id": "official.mail.check",
+     "kind": "action",
+     "labels": {
+      "tr": "Postaları kontrol et",
+      "en": "Check mail"
+     },
+     "aliases": {
+      "tr": [],
+      "en": []
+     },
+     "permissions": [],
+     "risk": "low"
+    }
+   ]
+  }
+ ],
+ "disabled": [
+  "official.mail"
+ ],
+ "removed": [
+  "official.gallery"
+ ],
+ "instances": [],
+ "contexts": {
+  "default": {
+   "schemaVersion": 1,
+   "workspaceId": "personal",
+   "permissions": [
+    "fitness.read",
+    "fitness.write",
+    "journal.read",
+    "journal.write",
+    "notes.read",
+    "notes.write",
+    "tasks.read",
+    "tasks.write"
+   ],
+   "today": "2026-03-14",
+   "revision": 1
+  },
+  "fitness": {
+   "schemaVersion": 1,
+   "workspaceId": "personal",
+   "permissions": [
+    "fitness.read",
+    "fitness.write",
+    "journal.read",
+    "journal.write",
+    "notes.read",
+    "notes.write",
+    "tasks.read",
+    "tasks.write"
+   ],
+   "today": "2026-03-14",
+   "revision": 1,
+   "route": "official.fitness.today"
+  },
+  "journal": {
+   "schemaVersion": 1,
+   "workspaceId": "personal",
+   "permissions": [
+    "fitness.read",
+    "fitness.write",
+    "journal.read",
+    "journal.write",
+    "notes.read",
+    "notes.write",
+    "tasks.read",
+    "tasks.write"
+   ],
+   "today": "2026-03-14",
+   "revision": 1,
+   "route": "official.journal.today"
+  },
+  "items": {
+   "schemaVersion": 1,
+   "workspaceId": "personal",
+   "permissions": [
+    "fitness.read",
+    "fitness.write",
+    "journal.read",
+    "journal.write",
+    "notes.read",
+    "notes.write",
+    "tasks.read",
+    "tasks.write"
+   ],
+   "today": "2026-03-14",
+   "revision": 1,
+   "items": [
+    {
+     "kind": "task",
+     "id": "t1",
+     "label": "rapor"
+    },
+    {
+     "kind": "task",
+     "id": "t2",
+     "label": "alışveriş"
+    },
+    {
+     "kind": "note",
+     "id": "n1",
+     "label": "tatil planı"
+    },
+    {
+     "kind": "workout",
+     "id": "w1",
+     "label": "bacak günü"
+    }
+   ],
+   "selection": [
+    {
+     "kind": "task",
+     "id": "t2"
+    },
+    {
+     "kind": "note",
+     "id": "n1"
+    }
+   ]
+  },
+  "finance": {
+   "schemaVersion": 1,
+   "workspaceId": "personal",
+   "permissions": [
+    "fitness.read",
+    "fitness.write",
+    "journal.read",
+    "journal.write",
+    "notes.read",
+    "notes.write",
+    "tasks.read",
+    "tasks.write",
+    "finance.read",
+    "finance.write"
+   ],
+   "today": "2026-03-14",
+   "revision": 1
+  },
+  "readonly": {
+   "schemaVersion": 1,
+   "workspaceId": "personal",
+   "permissions": [
+    "fitness.read",
+    "journal.read",
+    "notes.read",
+    "tasks.read"
+   ],
+   "today": "2026-03-14",
+   "revision": 1
+  },
+  "filter": {
+   "schemaVersion": 1,
+   "workspaceId": "personal",
+   "permissions": [
+    "fitness.read",
+    "fitness.write",
+    "journal.read",
+    "journal.write",
+    "notes.read",
+    "notes.write",
+    "tasks.read",
+    "tasks.write"
+   ],
+   "today": "2026-03-14",
+   "revision": 1
+  }
+ }
+}

@@ -1,0 +1,13 @@
+# Command evaluation corpus
+
+**Synthetic.** Every utterance was written by the engine's author (an AI agent). No user data, no recorded speech, no real STT output. "Typo" cases imitate STT and keyboard errors by hand; they are not measured STT errors. Treat accuracy here as a regression signal, not as evidence of real-world accuracy.
+
+- `world.json`: demo modules, disabled and removed modules, and named context snapshots.
+- `dev.jsonl`: may be used while tuning.
+- `holdout.jsonl`: written and committed before the resolver existed. Do not tune on it. The author knew the planned design, so it is not a blind test.
+
+All cases are hand-written (`"origin": "hand"`); none are template-generated. The counts are far below the suggested 1000 TR / 500 EN / 300 ambiguous-negative / 200 risky of specification section 58, which remains open. Generated negation coverage lives in the crate's property tests, not here.
+
+Categories: `exact`, `inflected`, `typo`, `module` (module named in the command), `context`, `negation`, `ambiguous` (including multi-step), `risky` (risky or denied), `removed` (removed or disabled module), `oos` (out of scope).
+
+Each line: `id`, `split`, `category`, `origin`, `locale`, `context`, `text`, `expect` (`outcome`, and `target`, `command` or `params`).
