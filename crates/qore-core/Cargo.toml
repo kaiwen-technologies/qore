@@ -13,3 +13,6 @@ workspace = true
 serde.workspace = true
 serde_json.workspace = true
 unicode-normalization = "0.1.25"
+
+[dev-dependencies]
+jsonschema = { version = "0.67.0", default-features = false }

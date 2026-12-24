@@ -1,0 +1,77 @@
+[
+  {
+    "outcome": "resolved",
+    "intent": {
+      "type": "invoke",
+      "targetId": "demo.recipes.timer.start",
+      "moduleId": "demo.recipes",
+      "kind": "action",
+      "params": {
+        "minutes": {
+          "type": "number",
+          "value": 10.0
+        }
+      }
+    },
+    "confirmation": "none",
+    "tier": "exact",
+    "stamp": {
+      "workspaceId": "main",
+      "graphRevision": 1,
+      "contextRevision": 7
+    }
+  },
+  {
+    "outcome": "resolved",
+    "intent": {
+      "type": "navigation",
+      "command": "back"
+    },
+    "confirmation": "none",
+    "tier": "exact",
+    "stamp": {
+      "workspaceId": "main",
+      "graphRevision": 1,
+      "contextRevision": 7
+    }
+  },
+  {
+    "outcome": "clarify",
+    "reason": "missingParameter",
+    "candidates": [
+      {
+        "targetId": "demo.recipes.delete",
+        "requiresConfirmation": true,
+        "missingParams": [
+          "recipe"
+        ]
+      }
+    ],
+    "stamp": {
+      "workspaceId": "main",
+      "graphRevision": 1,
+      "contextRevision": 7
+    }
+  },
+  {
+    "outcome": "denied",
+    "targetId": "demo.recipes.delete",
+    "missingPermissions": [
+      "recipes.write"
+    ],
+    "stamp": {
+      "workspaceId": "main",
+      "graphRevision": 1,
+      "contextRevision": 7
+    }
+  },
+  {
+    "outcome": "noMatch",
+    "reason": "negated",
+    "stamp": {
+      "workspaceId": "main",
+      "graphRevision": 1,
+      "contextRevision": 7
+    }
+  }
+]
