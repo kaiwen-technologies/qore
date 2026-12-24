@@ -42,6 +42,11 @@ fn commands_that_should_run_mostly_do() {
         assert!(score.resolutions.keys().any(|(s, _)| s == split), "{split}");
     }
     for ((split, category), (passed, total)) in &score.resolutions {
+        // `blind` measures; gating on it would turn it into tuning data.
+        // The hard safety test above still covers it.
+        if split == "blind" {
+            continue;
+        }
         assert!(
             passed * 4 >= total * 3,
             "{split}/{category}: only {passed} of {total} expected resolutions"
