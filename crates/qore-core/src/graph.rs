@@ -12,6 +12,7 @@ pub const SCHEMA_VERSION: u32 = 1;
 const MAX_DEFINITIONS_PER_MODULE: usize = 10_000;
 const MAX_ID_BYTES: usize = 128;
 const MAX_PHRASES: usize = 64;
+const MAX_NAME_CHARS: usize = 200;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -287,6 +288,11 @@ fn phrases_of(definition: &Definition) -> impl Iterator<Item = (Locale, &String)
     labels.chain(aliases)
 }
 
+/// The schema's limit on anything a user can say.
+fn valid_name(text: &str) -> bool {
+    !text.is_empty() && text.chars().nth(MAX_NAME_CHARS).is_none()
+}
+
 fn validate(registration: &ModuleRegistration) -> Result<(), RegisterError> {
     let module_id = &registration.module_id;
     if registration.schema_version != SCHEMA_VERSION {
@@ -302,6 +308,14 @@ fn validate(registration: &ModuleRegistration) -> Result<(), RegisterError> {
     };
     if !valid_id(module_id) {
         return invalid(module_id, "invalid module ID");
+    }
+    if registration
+        .names
+        .iter()
+        .flat_map(|(l, names)| names.iter().map(|n| (*l, n)))
+        .any(|(l, name)| !valid_name(name) || tokenize(name, l).is_empty())
+    {
+        return invalid(module_id, "a module name is empty or too long");
     }
     if registration.definitions.len() > MAX_DEFINITIONS_PER_MODULE {
         return invalid(module_id, "too many definitions");
@@ -322,10 +336,10 @@ fn validate(registration: &ModuleRegistration) -> Result<(), RegisterError> {
         if definition.labels.is_empty() || phrases_of(definition).count() > MAX_PHRASES {
             return invalid(id, "needs a label and at most 64 labels and aliases");
         }
-        if phrases_of(definition)
-            .any(|(l, text)| !(1..=MAX_TOKENS).contains(&tokenize(text, l).len()))
-        {
-            return invalid(id, "a label or alias has no words or too many");
+        if phrases_of(definition).any(|(l, text)| {
+            !valid_name(text) || !(1..=MAX_TOKENS).contains(&tokenize(text, l).len())
+        }) {
+            return invalid(id, "a label or alias is empty or too long");
         }
         let mut names = HashSet::new();
         let mut slots = HashSet::new();
@@ -335,6 +349,14 @@ fn validate(registration: &ModuleRegistration) -> Result<(), RegisterError> {
             }
             if (param.kind == ParamType::Enum) == param.values.is_empty() {
                 return invalid(id, "exactly the enum parameters take values");
+            }
+            if param
+                .values
+                .iter()
+                .flat_map(|v| v.labels.values().flatten())
+                .any(|label| !valid_name(label))
+            {
+                return invalid(id, "an enum label is empty or too long");
             }
             if (param.kind == ParamType::Entity) != param.entity_kind.is_some() {
                 return invalid(id, "exactly the entity parameters take an entity kind");
