@@ -1,0 +1,351 @@
+//! Graph lifecycle, context rules, slots, freshness and the embedding tier.
+#![allow(clippy::unwrap_used)] // helpers outside #[test] functions
+
+use qore_core::{
+    ClarifyReason, Confirmation, ContextSnapshot, EmbeddingError, EmbeddingProvider, Graph,
+    Instance, Intent, Item, ItemRef, Locale, MatchTier, ModuleRegistration, NoMatchReason,
+    ParamValue, RegisterError, Resolution, Stale,
+};
+use serde_json::{Value, json};
+
+fn registration(module: &str, definitions: Value) -> ModuleRegistration {
+    serde_json::from_value(json!({
+        "schemaVersion": 1, "moduleId": module, "definitions": definitions
+    }))
+    .unwrap()
+}
+
+fn shop() -> ModuleRegistration {
+    registration(
+        "demo.shop",
+        json!([
+            {"id": "demo.shop.cart", "kind": "route", "labels": {"en": "Cart"},
+             "description": "things about to be bought", "permissions": ["shop.read"]},
+            {"id": "demo.shop.checkout", "kind": "action", "labels": {"en": "Place order"},
+             "risk": "high", "requiresConfirmation": true},
+            {"id": "demo.shop.sort", "kind": "component", "labels": {"en": "Reverse sorting"}},
+            {"id": "demo.shop.rate", "kind": "action", "labels": {"en": "Rate item"},
+             "params": [
+                {"name": "stars", "type": "number", "required": true, "min": 1, "max": 5},
+                {"name": "item", "type": "entity", "entityKind": "product", "required": true},
+                {"name": "on", "type": "date"}
+             ]}
+        ]),
+    )
+}
+
+fn setup() -> (Graph, ContextSnapshot) {
+    let mut graph = Graph::new();
+    graph.register(shop()).unwrap();
+    let mut context = ContextSnapshot::new("w", Locale::En);
+    context.permissions.insert("shop.read".into());
+    (graph, context)
+}
+
+fn target(resolution: &Resolution) -> Option<&str> {
+    match resolution {
+        Resolution::Resolved {
+            intent: Intent::Invoke { target_id, .. },
+            ..
+        } => Some(target_id),
+        _ => None,
+    }
+}
+
+#[test]
+fn registration_is_all_or_nothing() {
+    let (mut graph, context) = setup();
+    let before = graph.revision();
+    let bad = registration(
+        "demo.other",
+        json!([
+            {"id": "demo.other.fine", "kind": "route", "labels": {"en": "Fine"}},
+            {"id": "demo.shop.stolen", "kind": "route", "labels": {"en": "Stolen"}}
+        ]),
+    );
+    assert!(matches!(
+        graph.register(bad),
+        Err(RegisterError::Invalid { .. })
+    ));
+    assert!(matches!(
+        graph.register(shop()),
+        Err(RegisterError::ModuleExists(_))
+    ));
+    let unconfirmed = registration(
+        "demo.other",
+        json!([{"id": "demo.other.wipe", "kind": "action", "labels": {"en": "Wipe"}, "risk": "critical"}]),
+    );
+    assert!(graph.register(unconfirmed).is_err());
+    assert_eq!(graph.revision(), before);
+    assert!(graph.definition("demo.other.fine").is_none());
+    assert_eq!(target(&graph.resolve("open fine", &context)), None);
+}
+
+#[test]
+fn nested_module_cannot_take_an_existing_id() {
+    let mut graph = Graph::new();
+    let route = |module: &str| {
+        registration(
+            module,
+            json!([{"id": "a.b.c.d", "kind": "route", "labels": {"en": "D"}}]),
+        )
+    };
+    graph.register(route("a.b.c")).unwrap();
+    assert_eq!(
+        graph.register(route("a.b")),
+        Err(RegisterError::DuplicateId("a.b.c.d".into()))
+    );
+}
+
+#[test]
+fn disable_and_remove_clear_targets_and_bump_the_revision() {
+    let (mut graph, context) = setup();
+    assert_eq!(
+        target(&graph.resolve("open cart", &context)),
+        Some("demo.shop.cart")
+    );
+    let start = graph.revision();
+    assert!(graph.set_module_enabled("demo.shop", false));
+    assert_eq!(target(&graph.resolve("open cart", &context)), None);
+    graph.set_module_enabled("demo.shop", true);
+    assert_eq!(
+        target(&graph.resolve("open cart", &context)),
+        Some("demo.shop.cart")
+    );
+    assert!(graph.remove_module("demo.shop"));
+    assert_eq!(graph.revision(), start + 3);
+    assert!(matches!(
+        graph.resolve("open cart", &context),
+        Resolution::NoMatch {
+            reason: NoMatchReason::Unrecognised,
+            ..
+        }
+    ));
+    // Index slots are reused without leaving anything behind.
+    graph.register(shop()).unwrap();
+    assert_eq!(
+        target(&graph.resolve("open cart", &context)),
+        Some("demo.shop.cart")
+    );
+}
+
+#[test]
+fn components_need_a_mounted_instance() {
+    let (mut graph, mut context) = setup();
+    assert_eq!(target(&graph.resolve("reverse sorting", &context)), None);
+    let instance = |id: &str| Instance {
+        instance_id: id.into(),
+        definition_id: "demo.shop.sort".into(),
+    };
+    graph.mount(instance("left")).unwrap();
+    assert!(graph.mount(instance("left")).is_err());
+    assert!(matches!(
+        graph.resolve("reverse sorting", &context),
+        Resolution::Resolved { intent: Intent::Invoke { instance_id: Some(ref id), .. }, .. } if id == "left"
+    ));
+    graph.mount(instance("right")).unwrap();
+    assert!(matches!(
+        graph.resolve("reverse sorting", &context),
+        Resolution::Clarify {
+            reason: ClarifyReason::Ambiguous,
+            ..
+        }
+    ));
+    context.focus = Some("right".into());
+    assert!(matches!(
+        graph.resolve("reverse sorting", &context),
+        Resolution::Resolved { intent: Intent::Invoke { instance_id: Some(ref id), .. }, .. } if id == "right"
+    ));
+    assert!(graph.unmount("left") && graph.unmount("right"));
+    assert_eq!(target(&graph.resolve("reverse sorting", &context)), None);
+}
+
+#[test]
+fn typed_slots_come_from_the_command_and_the_context() {
+    let (graph, mut context) = setup();
+    context.today = Some("2026-12-31".into());
+    context.items = vec![
+        Item {
+            kind: "product".into(),
+            id: "p1".into(),
+            label: "blue mug".into(),
+        },
+        Item {
+            kind: "product".into(),
+            id: "p2".into(),
+            label: "lamp".into(),
+        },
+    ];
+    let resolution = graph.resolve("rate item blue mug 4 tomorrow", &context);
+    let Resolution::Resolved {
+        intent: Intent::Invoke { params, .. },
+        ..
+    } = &resolution
+    else {
+        panic!("{resolution:?}");
+    };
+    assert_eq!(params["stars"], ParamValue::Number(4.0));
+    assert_eq!(params["item"], ParamValue::Entity("p1".into()));
+    assert_eq!(params["on"], ParamValue::Date("2027-01-01".into()));
+    // Out of range, unknown name or two names: nothing runs.
+    context.selection = vec![ItemRef {
+        kind: "product".into(),
+        id: "p2".into(),
+    }];
+    for text in [
+        "rate item 9",
+        "rate item red chair 4",
+        "rate item blue mug lamp 4",
+    ] {
+        let resolution = graph.resolve(text, &context);
+        assert_eq!(target(&resolution), None, "{text}: {resolution:?}");
+    }
+    assert_eq!(
+        target(&graph.resolve("rate item 2", &context)),
+        Some("demo.shop.rate")
+    );
+}
+
+#[test]
+fn denial_is_explicit_only_for_exact_names() {
+    let (graph, mut context) = setup();
+    context.permissions.clear();
+    assert!(matches!(
+        graph.resolve("open cart", &context),
+        Resolution::Denied { ref target_id, ref missing_permissions, .. }
+            if target_id == "demo.shop.cart" && missing_permissions == &["shop.read"]
+    ));
+    assert!(matches!(
+        graph.resolve("open crat", &context),
+        Resolution::NoMatch { .. }
+    ));
+}
+
+#[test]
+fn risky_targets_need_confirmation_and_never_resolve_fuzzily() {
+    let (graph, context) = setup();
+    assert!(matches!(
+        graph.resolve("place order", &context),
+        Resolution::Resolved {
+            confirmation: Confirmation::Required,
+            tier: MatchTier::Exact,
+            ..
+        }
+    ));
+    assert!(matches!(
+        graph.resolve("plce order", &context),
+        Resolution::Clarify {
+            reason: ClarifyReason::ConfirmRisky,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn stale_intents_are_rejected() {
+    let (mut graph, mut context) = setup();
+    let resolution = graph.resolve("open cart", &context);
+    assert!(graph.check_fresh(&resolution, &context).is_ok());
+    let mut other = context.clone();
+    other.permissions.clear();
+    assert_eq!(
+        graph.check_fresh(&resolution, &other),
+        Err(Stale::Permission)
+    );
+    other.workspace_id = "x".into();
+    assert_eq!(
+        graph.check_fresh(&resolution, &other),
+        Err(Stale::Workspace)
+    );
+    context.revision += 1;
+    assert_eq!(
+        graph.check_fresh(&resolution, &context),
+        Err(Stale::Context)
+    );
+    context.revision -= 1;
+    graph.set_module_enabled("demo.shop", false);
+    assert_eq!(graph.check_fresh(&resolution, &context), Err(Stale::Graph));
+    let nothing = graph.resolve("", &context);
+    assert_eq!(
+        graph.check_fresh(&nothing, &context),
+        Err(Stale::NotResolved)
+    );
+}
+
+/// Deterministic stand-in: it proves the plumbing and says nothing about
+/// semantic accuracy.
+struct Mock(&'static str);
+
+impl EmbeddingProvider for Mock {
+    fn model_id(&self) -> &str {
+        self.0
+    }
+
+    fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, EmbeddingError> {
+        let has = |text: &str, word: &str| f32::from(u8::from(text.contains(word)));
+        Ok(texts
+            .iter()
+            .map(|t| vec![has(t, "bought"), has(t, "order"), 0.01])
+            .collect())
+    }
+}
+
+#[test]
+fn embeddings_only_suggest_permitted_targets_for_unrecognised_text() {
+    let (graph, mut context) = setup();
+    let index = graph.build_embedding_index(&Mock("mock-1")).unwrap();
+    let ask = |context: &ContextSnapshot, text: &str, model| {
+        graph.resolve_with_embeddings(text, context, &Mock(model), &index)
+    };
+    let suggestion = ask(&context, "what have I bought", "mock-1");
+    assert!(
+        matches!(&suggestion, Resolution::Clarify { reason: ClarifyReason::Semantic, candidates, .. }
+            if candidates[0].target_id == "demo.shop.cart"),
+        "{suggestion:?}"
+    );
+    assert!(matches!(
+        ask(&context, "what have I bought", "mock-2"),
+        Resolution::NoMatch { .. }
+    ));
+    assert!(matches!(
+        ask(&context, "do not show what I bought", "mock-1"),
+        Resolution::NoMatch {
+            reason: NoMatchReason::Negated,
+            ..
+        }
+    ));
+    context.permissions.clear();
+    assert!(matches!(
+        ask(&context, "what have I bought", "mock-1"),
+        Resolution::NoMatch { .. }
+    ));
+}
+
+#[test]
+fn a_one_word_action_cannot_be_negated_into_running() {
+    let mut graph = Graph::new();
+    graph
+        .register(registration(
+            "demo.page",
+            json!([{"id": "demo.page.reload", "kind": "action", "labels": {"tr": "Tazele"}}]),
+        ))
+        .unwrap();
+    let context = ContextSnapshot::new("w", Locale::Tr);
+    assert_eq!(
+        target(&graph.resolve("tazele", &context)),
+        Some("demo.page.reload")
+    );
+    for text in ["tazeleme", "tazelemeyin", "sakın tazele"] {
+        let resolution = graph.resolve(text, &context);
+        assert!(
+            matches!(
+                resolution,
+                Resolution::NoMatch {
+                    reason: NoMatchReason::Negated,
+                    ..
+                }
+            ),
+            "{text}: {resolution:?}"
+        );
+    }
+}
