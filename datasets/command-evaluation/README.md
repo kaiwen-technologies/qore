@@ -8,6 +8,8 @@
 
 - `review.jsonl`: the commands of an independent adversarial review (another agent) that broke the first resolver's "zero negated executions" result, deduplicated. The engine's author assigned the expected outcomes from the language, before changing the engine, and then fixed the engine against them: a regression set, not an unbiased measure. `"origin": "review"`.
 
+- `blind.jsonl`: 87 commands hand-written by the engine's author after the review fixes and committed before their first run, recorded in `docs/reports/wp-00-blind-first-run.txt`. Only that first run is unbiased; do not tune on the split.
+
 `"outcome": "notExecuted"` accepts any answer that runs nothing.
 
 All other cases are hand-written (`"origin": "hand"`); none are template-generated. The counts are far below the suggested 1000 TR / 500 EN / 300 ambiguous-negative / 200 risky of specification section 58, which remains open. Generated negation coverage lives in the crate's property tests, not here.

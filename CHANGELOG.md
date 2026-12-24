@@ -9,3 +9,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: SemVer.
 - `qore-core`: module graph, context snapshot, Turkish and English resolver with deterministic negation, typed parameters, risk and permission rules, freshness check and optional embedding suggestions.
 - Version 1 JSON Schemas, TypeScript types and fixtures in `packages/contracts`.
 - Independent `cli-host` example, synthetic command corpus, evaluation runner and latency benchmark.
+
+### Fixed
+- Negations split by apostrophes or word order, statement forms, altered numbers and plural commands no longer execute, after an independent review found that they did.
