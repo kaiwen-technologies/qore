@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kaiwen-technologies/qore/schemas/resolution.v1.schema.json",
+  "title": "Qore resolution v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "intent",
+        "confirmation",
+        "tier",
+        "stamp"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "resolved"
+        },
+        "intent": {
+          "$ref": "#/$defs/intent"
+        },
+        "confirmation": {
+          "enum": [
+            "none",
+            "required"
+          ]
+        },
+        "tier": {
+          "enum": [
+            "exact",
+            "fuzzy"
+          ]
+        },
+        "stamp": {
+          "$ref": "#/$defs/stamp"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "reason",
+        "candidates",
+        "stamp"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "clarify"
+        },
+        "reason": {
+          "enum": [
+            "ambiguous",
+            "partial",
+            "missingParameter",
+            "confirmRisky",
+            "semantic",
+            "uncertain"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "targetId",
+              "requiresConfirmation"
+            ],
+            "properties": {
+              "targetId": {
+                "type": "string"
+              },
+              "requiresConfirmation": {
+                "type": "boolean"
+              },
+              "missingParams": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "stamp": {
+          "$ref": "#/$defs/stamp"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "targetId",
+        "missingPermissions",
+        "stamp"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "denied"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "missingPermissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "stamp": {
+          "$ref": "#/$defs/stamp"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "reason",
+        "stamp"
+      ],
+      "properties": {
+        "outcome": {
+          "const": "noMatch"
+        },
+        "reason": {
+          "enum": [
+            "empty",
+            "tooLong",
+            "negated",
+            "multiStep",
+            "unrecognised",
+            "unsupportedContext"
+          ]
+        },
+        "stamp": {
+          "$ref": "#/$defs/stamp"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "stamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspaceId",
+        "graphRevision",
+        "contextRevision"
+      ],
+      "properties": {
+        "workspaceId": {
+          "type": "string"
+        },
+        "graphRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contextRevision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "intent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "command"
+          ],
+          "properties": {
+            "type": {
+              "const": "navigation"
+            },
+            "command": {
+              "enum": [
+                "back",
+                "forward",
+                "home",
+                "parent"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "targetId",
+            "moduleId",
+            "kind",
+            "params"
+          ],
+          "properties": {
+            "type": {
+              "const": "invoke"
+            },
+            "targetId": {
+              "type": "string"
+            },
+            "moduleId": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "route",
+                "action",
+                "component"
+              ]
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "number"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "date"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "enum"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "bool"
+                      },
+                      "value": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "value"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "entity"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "instanceId": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

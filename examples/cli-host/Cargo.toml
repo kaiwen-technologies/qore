@@ -1,0 +1,12 @@
+[package]
+name = "cli-host"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+qore-core = { path = "../../crates/qore-core" }
+serde_json.workspace = true

@@ -1,0 +1,6 @@
+# Architecture decision records
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](0001-resolution-safety.md) | Resolution safety rules | Accepted |
+| [0002](0002-lexical-matching.md) | Lexical matching and the embedding tier | Accepted |

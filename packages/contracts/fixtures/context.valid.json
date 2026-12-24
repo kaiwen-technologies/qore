@@ -1,0 +1,32 @@
+[
+  {
+    "schemaVersion": 1,
+    "workspaceId": "main",
+    "locale": "en",
+    "route": "demo.recipes.list",
+    "selection": [
+      {
+        "kind": "recipe",
+        "id": "r1"
+      }
+    ],
+    "items": [
+      {
+        "kind": "recipe",
+        "id": "r1",
+        "label": "lentil soup"
+      }
+    ],
+    "permissions": [
+      "recipes.write"
+    ],
+    "today": "2026-03-14",
+    "revision": 7
+  },
+  {
+    "schemaVersion": 1,
+    "workspaceId": "main",
+    "locale": "tr",
+    "revision": 0
+  }
+]

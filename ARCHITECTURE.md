@@ -1,13 +1,23 @@
 # Architecture
 
 ```
-text -> normalize -> negation -> grammar -> exact alias -> lexical/fuzzy -> (embedding) -> rank -> typed resolution
+text -> normalize -> negation -> navigation -> exact phrase -> fuzzy -> partial -> (embedding) -> typed resolution
                                       ^ graph (registered definitions)   ^ context snapshot (scope, permissions)
 ```
 
-- **Graph:** definitions of routes, actions and components registered by modules, plus live instances. Every change raises a revision.
-- **Context:** an immutable snapshot supplied by the host. It limits candidates before scoring.
-- **Resolution:** resolved, needs clarification, denied or no match. It carries the graph and context revisions so that the host can reject stale results.
-- **Embeddings:** an optional provider. Without one, resolution stays lexical.
+`crates/qore-core`:
 
-Decisions are in `docs/adr/`.
+| Module | Contents |
+|---|---|
+| `graph` | Definitions registered atomically per module, mounted component instances, revision, word index |
+| `context` | The immutable snapshot the host passes with each command |
+| `normalize` | NFC, locale case folding, tokens, Turkish noun suffixes, edit distance |
+| `grammar` | Negation, navigation, filler and polite forms, typed values |
+| `resolve` | Matching, ranking, permissions, resolutions, freshness, embedding fallback |
+
+- **Resolution:** `resolved`, `clarify`, `denied` or `noMatch`, stamped with workspace ID, graph revision and context revision. Qore never executes.
+- **Embeddings:** an optional provider that can only suggest. None ships.
+- **Contracts:** `packages/contracts` holds the version 1 JSON Schemas, TypeScript types and fixtures shared with the Rust tests.
+- **Example host:** `examples/cli-host`, independent of Qne.
+
+Decisions are in [`docs/adr/`](docs/adr/README.md). Measured results are in [`docs/reports/`](docs/reports/wp-00-resolver.md).
