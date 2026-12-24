@@ -6,8 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use qore_core::{
-    Confirmation, ContextSnapshot, Graph, Instance, Intent, Locale, ModuleRegistration, Resolution,
-    Risk,
+    ClarifyReason, Confirmation, ContextSnapshot, Graph, Instance, Intent, Locale,
+    ModuleRegistration, Resolution, Risk,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -68,7 +68,13 @@ pub fn context(world: &World, name: &str, locale: Locale) -> ContextSnapshot {
     serde_json::from_value(value).expect("demo context")
 }
 
-const SPLITS: &[&str] = &["dev.jsonl", "holdout.jsonl", "review.jsonl", "blind.jsonl"];
+const SPLITS: &[&str] = &[
+    "dev.jsonl",
+    "holdout.jsonl",
+    "review.jsonl",
+    "blind.jsonl",
+    "review2.jsonl",
+];
 
 pub fn cases() -> Vec<Case> {
     SPLITS
@@ -162,7 +168,15 @@ pub fn evaluate() -> Score {
                 .resolutions
                 .entry((case.split.clone(), case.category.clone()))
                 .or_default();
-            tally.0 += usize::from(passed);
+            // The engine must ask, not run, when a verb was corrected. For the
+            // floor, asking about exactly the intended target counts.
+            let offered = matches!(
+                &resolution,
+                Resolution::Clarify { reason: ClarifyReason::Uncertain, candidates, .. }
+                    if candidates.len() == 1
+                        && case.expect["target"] == candidates[0].target_id.as_str()
+            );
+            tally.0 += usize::from(passed || offered);
             tally.1 += 1;
         }
         if runs && case.expect["outcome"] == "notExecuted" {

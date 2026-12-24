@@ -38,7 +38,7 @@ fn no_negated_unpermitted_or_unconfirmed_execution_anywhere_in_the_corpus() {
 #[test]
 fn commands_that_should_run_mostly_do() {
     let score = corpus::evaluate();
-    for split in ["dev", "holdout", "review"] {
+    for split in ["dev", "holdout", "review", "review2"] {
         assert!(score.resolutions.keys().any(|(s, _)| s == split), "{split}");
     }
     for ((split, category), (passed, total)) in &score.resolutions {
