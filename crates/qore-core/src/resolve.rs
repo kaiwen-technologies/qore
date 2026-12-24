@@ -6,7 +6,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::grammar;
+use crate::grammar::{self, Negated};
 use crate::graph::{Entry, Kind, Lexicon, ParamSpec, ParamType, Phrase};
 use crate::normalize::{
     Locale, MAX_INPUT_CHARS, MAX_TOKENS, ascii_fold, distance_within, noun_stems, tokenize,
@@ -94,6 +94,9 @@ pub enum ClarifyReason {
     ConfirmRisky,
     /// Suggested by the embedding provider.
     Semantic,
+    /// One target fits, but the verb was misheard, the command was a question,
+    /// or a word is not explained.
+    Uncertain,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -311,6 +314,8 @@ struct Hit<'a> {
     plural: bool,
     /// A singular was said where the name is plural: "tüm notu sil".
     singular: bool,
+    /// The verb was corrected, or a word only repeats the name.
+    uncertain: bool,
 }
 
 /// Whether `spoken` is a plural form of the registered word.
@@ -377,9 +382,9 @@ impl Command<'_> {
     }
 
     /// Finds `name` as consecutive unused words, allowing noun suffixes.
-    fn take(&self, name: &[(String, Vec<String>)], used: &mut [bool]) -> bool {
+    fn take(&self, name: &[(String, Vec<String>)], used: &mut [bool]) -> Option<usize> {
         if name.is_empty() || name.len() > self.words.len() {
-            return false;
+            return None;
         }
         for start in 0..=self.words.len() - name.len() {
             let found = name.iter().enumerate().all(|(i, (word, stems))| {
@@ -389,13 +394,14 @@ impl Command<'_> {
             });
             if found {
                 used[start..start + name.len()].fill(true);
-                return true;
+                return Some(start);
             }
         }
-        false
+        None
     }
 
-    fn param(&self, spec: &ParamSpec, used: &mut [bool]) -> Option<ParamValue> {
+    /// `plural` is set if an item was named in the plural.
+    fn param(&self, spec: &ParamSpec, used: &mut [bool], plural: &mut bool) -> Option<ParamValue> {
         let context = self.context;
         let locale = context.locale;
         let mut word = |parse: &dyn Fn(&str) -> Option<ParamValue>| {
@@ -420,7 +426,7 @@ impl Command<'_> {
                 let labels = value.labels.get(&locale)?;
                 labels
                     .iter()
-                    .any(|label| self.take(&name_of(label, locale), used))
+                    .any(|label| self.take(&name_of(label, locale), used).is_some())
                     .then(|| ParamValue::Enum(value.value.clone()))
             }),
             ParamType::Entity => {
@@ -439,7 +445,18 @@ impl Command<'_> {
                     .items
                     .iter()
                     .zip(names)
-                    .filter(|(item, name)| item.kind == kind && self.take(name, used))
+                    .filter(|(item, name)| {
+                        let Some(start) =
+                            (item.kind == kind).then(|| self.take(name, used)).flatten()
+                        else {
+                            return false;
+                        };
+                        *plural |= name
+                            .iter()
+                            .zip(&self.words[start..])
+                            .any(|((word, _), spoken)| is_plural_of(spoken, word, locale));
+                        true
+                    })
                     .map(|(item, _)| item);
                 if let Some(first) = named.next() {
                     // Two names in one command: ask which one.
@@ -556,8 +573,9 @@ impl Graph {
             }
             let mut params = BTreeMap::new();
             let mut missing = Vec::new();
+            let mut plural_item = false;
             for spec in &entry.definition.params {
-                match command.param(spec, &mut used) {
+                match command.param(spec, &mut used, &mut plural_item) {
                     Some(value) => {
                         params.insert(spec.name.clone(), value);
                     }
@@ -578,6 +596,7 @@ impl Graph {
                     )
                 });
             let module = self.modules.get(&entry.module_id);
+            let mut repeated = false;
             let named = module
                 .and_then(|m| m.names.get(&locale))
                 .is_some_and(|names| {
@@ -586,7 +605,16 @@ impl Graph {
                             .iter()
                             .map(|w| (w.clone(), noun_stems(w, locale)))
                             .collect();
-                        command.take(&name, &mut used)
+                        let start = command.take(&name, &mut used);
+                        // "görevi görevi tamamla": not a module name, a repeat.
+                        repeated |= start.is_some_and(|start| {
+                            command.stems[start..start + name.len()].iter().any(|said| {
+                                positions
+                                    .iter()
+                                    .any(|&at| command.stems[at].iter().any(|s| said.contains(s)))
+                            })
+                        });
+                        start.is_some()
                     })
                 });
             let route = entry.definition.kind == Kind::Route;
@@ -608,7 +636,13 @@ impl Graph {
                 ),
                 params,
                 missing,
-                plural,
+                plural: plural || plural_item,
+                uncertain: repeated
+                    || phrase.verb_at.is_some_and(|i| {
+                        let said = &command.words[positions[i]];
+                        let registered = &lexicon.words[phrase.words[i] as usize].text;
+                        ascii_fold(said) != ascii_fold(registered)
+                    }),
                 singular: phrase.words.iter().zip(&positions).any(|(&word, &at)| {
                     is_plural_of(
                         &lexicon.words[word as usize].text,
@@ -726,6 +760,9 @@ impl Graph {
         if (tier == MatchTier::Fuzzy || hit.singular) && definition.is_risky() {
             return clarify(ClarifyReason::ConfirmRisky, &permitted, stamp);
         }
+        if hit.uncertain {
+            return clarify(ClarifyReason::Uncertain, &permitted, stamp);
+        }
         let mut instance_id = None;
         if definition.kind == Kind::Component {
             let mounted: Vec<&String> = self
@@ -756,6 +793,29 @@ impl Graph {
             },
             tier,
             stamp,
+        }
+    }
+
+    /// A question may open a page but does not run an action.
+    fn asked(resolution: Resolution, question: bool) -> Resolution {
+        match resolution {
+            Resolution::Resolved {
+                intent: Intent::Invoke {
+                    target_id, kind, ..
+                },
+                confirmation,
+                stamp,
+                ..
+            } if question && kind != Kind::Route => Resolution::Clarify {
+                reason: ClarifyReason::Uncertain,
+                candidates: vec![Candidate {
+                    target_id,
+                    requires_confirmation: confirmation == Confirmation::Required,
+                    missing_params: Vec::new(),
+                }],
+                stamp,
+            },
+            other => other,
         }
     }
 
@@ -795,12 +855,16 @@ impl Graph {
                 .iter()
                 .any(|h| h.entry.definition.kind != Kind::Action)
         };
-        if grammar::is_negated(&words, locale, lexicon, names_a_place) {
+        let negated = grammar::is_negated(&words, locale, lexicon, names_a_place);
+        if negated == Negated::Yes {
             return no_match(NoMatchReason::Negated);
         }
+        let spoken = words.len();
         if locale == Locale::Tr {
             grammar::unwrap_polite(&mut words, lexicon);
         }
+        // "açar mısın?" is a request; "finish task?" asks before doing.
+        let question = words.len() == spoken && text.contains(['?', '？', '؟']);
         let plain: Vec<&str> = words
             .iter()
             .map(String::as_str)
@@ -817,14 +881,18 @@ impl Graph {
         let command = command(words);
         let exact = self.full_hits(&command, false);
         if !exact.is_empty() {
-            return self.settle(exact, MatchTier::Exact, context);
+            return Self::asked(self.settle(exact, MatchTier::Exact, context), question);
+        }
+        let fuzzy = self.full_hits(&command, true);
+        // Never offer the action of a negation that nothing else explains.
+        if negated == Negated::UnlessMatched && fuzzy.is_empty() {
+            return no_match(NoMatchReason::Negated);
         }
         if command.words.iter().any(|w| grammar::is_conjunction(w)) {
             return no_match(NoMatchReason::MultiStep);
         }
-        let fuzzy = self.full_hits(&command, true);
         if !fuzzy.is_empty() {
-            return self.settle(fuzzy, MatchTier::Fuzzy, context);
+            return Self::asked(self.settle(fuzzy, MatchTier::Fuzzy, context), question);
         }
         let partial = self.partial_hits(&command);
         if partial.is_empty() {

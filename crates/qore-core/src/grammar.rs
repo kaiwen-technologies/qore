@@ -287,6 +287,15 @@ fn inside_phrase(words: &[String], at: usize, locale: Locale, lexicon: &Lexicon)
         })
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Negated {
+    No,
+    Yes,
+    /// A bare `-ma`/`-me` form that may qualify a later verb ("tarama
+    /// başlat"). It is a negation unless a full match accounts for it.
+    UnlessMatched,
+}
+
 /// Whether the command says not to do something. Errs towards `true`: a missed
 /// command is an annoyance, an executed negation is a failure.
 ///
@@ -297,8 +306,9 @@ pub(crate) fn is_negated(
     locale: Locale,
     lexicon: &Lexicon,
     names_a_place: impl Fn() -> bool,
-) -> bool {
+) -> Negated {
     let folded: Vec<String> = words.iter().map(|w| ascii_fold(w)).collect();
+    let mut result = Negated::No;
     let cancels = folded
         .iter()
         .any(|w| matches!(w.as_str(), "iptal" | "birak" | "vazgec"));
@@ -309,19 +319,19 @@ pub(crate) fn is_negated(
                 .iter()
                 .any(|s| word.ends_with(s))
         {
-            return true;
+            return Negated::Yes;
         }
         if locale == Locale::Tr
             && is_detached_negation(word)
             && previous.is_some_and(|p| is_voiced_verb(p, lexicon))
         {
-            return true;
+            return Negated::Yes;
         }
         // "don t", split by a keyboard or a speech engine.
         if word == "t"
             && previous.is_some_and(|p| matches!(p, "don" | "doesn" | "won" | "can" | "mustn"))
         {
-            return true;
+            return Negated::Yes;
         }
         // "stop delete note"; a registered "Stop workout" is exempt below.
         let negation = if locale == Locale::En
@@ -336,20 +346,22 @@ pub(crate) fn is_negated(
             Negation::None => {}
             Negation::Certain => {
                 if !inside_phrase(words, at, locale, lexicon) {
-                    return true;
+                    return Negated::Yes;
                 }
             }
             Negation::Bare => {
                 // A verbal noun only if it is part of a name, or qualifies what
-                // a later verb acts on: "tarama başlat".
-                let verb_follows = folded[at + 1..].iter().any(|w| is_tr_verb(w, lexicon));
-                if !verb_follows && !inside_phrase(words, at, locale, lexicon) && !names_a_place() {
-                    return true;
+                // a later verb acts on.
+                if !inside_phrase(words, at, locale, lexicon) && !names_a_place() {
+                    if !folded[at + 1..].iter().any(|w| is_tr_verb(w, lexicon)) {
+                        return Negated::Yes;
+                    }
+                    result = Negated::UnlessMatched;
                 }
             }
         }
     }
-    false
+    result
 }
 
 fn days_in(year: u32, month: u32) -> u32 {

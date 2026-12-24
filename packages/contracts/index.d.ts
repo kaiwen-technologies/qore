@@ -87,7 +87,7 @@ export type Resolution = { stamp: Stamp } & (
     }
   | {
       outcome: "clarify";
-      reason: "ambiguous" | "partial" | "missingParameter" | "confirmRisky" | "semantic";
+      reason: "ambiguous" | "partial" | "missingParameter" | "confirmRisky" | "semantic" | "uncertain";
       candidates: Candidate[];
     }
   | { outcome: "denied"; targetId: string; missingPermissions: string[] }

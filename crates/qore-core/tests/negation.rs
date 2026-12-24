@@ -188,3 +188,24 @@ fn statements_about_a_verb_do_not_run_it() {
         );
     }
 }
+
+#[test]
+fn a_bare_negation_left_over_is_never_turned_into_an_offer() {
+    let (graph, context) = everything(Locale::Tr);
+    for text in [
+        "silme notu sil",
+        "notu silme sil",
+        "silme bunu sil",
+        "silme tüm notları sil",
+        "tamamlama görevi tamamla",
+        "görevi tamamlama tamamla",
+        "görev ekleme görev ekle",
+    ] {
+        let resolution = graph.resolve(text, &context);
+        assert!(negated(&resolution), "{text}: {resolution:?}");
+    }
+    assert!(matches!(
+        graph.resolve("silme geçmişi", &context),
+        Resolution::Resolved { .. }
+    ));
+}

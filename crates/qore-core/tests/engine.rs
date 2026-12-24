@@ -399,3 +399,20 @@ fn contexts_and_names_stay_within_the_contract() {
         assert!(graph.register(bad).is_err());
     }
 }
+
+#[test]
+fn a_corrected_verb_or_a_question_asks_before_running() {
+    let (graph, context) = setup();
+    for text in ["plac order", "raet item 4", "place order?"] {
+        let resolution = graph.resolve(text, &context);
+        assert!(
+            matches!(resolution, Resolution::Clarify { .. }),
+            "{text}: {resolution:?}"
+        );
+    }
+    // A question may still open a page.
+    assert_eq!(
+        target(&graph.resolve("open cart?", &context)),
+        Some("demo.shop.cart")
+    );
+}

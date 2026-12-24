@@ -74,12 +74,29 @@ fn is_dash(c: char) -> bool {
     )
 }
 
-/// Symbols that change what a neighbouring number means.
+/// Symbols and currency signs change what a neighbouring number means; only
+/// ordinary punctuation is ignored next to one.
 fn alters_number(c: char) -> bool {
-    matches!(
-        c,
-        '+' | '±' | '~' | '<' | '>' | '≤' | '≥' | '/' | '*' | '^' | '='
-    )
+    !(c.is_alphanumeric()
+        || c.is_whitespace()
+        || is_apostrophe(c)
+        || is_dash(c)
+        || matches!(
+            c,
+            '.' | ',' | ';' | ':' | '!' | '?' | '"' | '“' | '”' | '(' | ')' | '[' | ']' | '…'
+        ))
+}
+
+/// Whether the nearest character on either side, past spaces, is a digit.
+fn beside_number(chars: &[char], at: usize) -> bool {
+    let solid = |c: &&char| !c.is_whitespace();
+    chars[..at]
+        .iter()
+        .rev()
+        .find(solid)
+        .into_iter()
+        .chain(chars[at + 1..].iter().find(solid))
+        .any(char::is_ascii_digit)
 }
 
 /// The only endings Turkish writes after an apostrophe: noun case, possessive
@@ -144,6 +161,12 @@ pub(crate) fn tokenize(text: &str, locale: Locale) -> Vec<String> {
         } else if (matches!(c, '.' | ',') && next_digit)
             || (alters_number(c) && (next_digit || (i > 0 && digit(i - 1))))
         {
+            Some(c)
+        } else if alters_number(c) && beside_number(&chars, i) {
+            // "50 %": a word of its own, so that the command cannot match.
+            if words.last().is_some_and(|w| !w.is_empty()) {
+                words.push(String::new());
+            }
             Some(c)
         } else {
             None
@@ -312,7 +335,9 @@ mod tests {
         for text in ["-5", "- 5", "−5", "–5"] {
             assert_eq!(tokenize(text, Locale::En), ["-5"], "{text}");
         }
-        for text in ["2,5", ".5", "1.000", "±5", "1/2", "+5"] {
+        for text in [
+            "2,5", ".5", "1.000", "±5", "1/2", "+5", "%50", "50%", "$5", "₺5", "#3", "5°",
+        ] {
             assert_eq!(tokenize(text, Locale::En), [text]);
         }
     }

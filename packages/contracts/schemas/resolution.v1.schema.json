@@ -56,7 +56,8 @@
             "partial",
             "missingParameter",
             "confirmRisky",
-            "semantic"
+            "semantic",
+            "uncertain"
           ]
         },
         "candidates": {
