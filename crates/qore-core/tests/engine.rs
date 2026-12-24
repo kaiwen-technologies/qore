@@ -349,3 +349,53 @@ fn a_one_word_action_cannot_be_negated_into_running() {
         );
     }
 }
+
+#[test]
+fn numbers_are_never_altered_and_plurals_ask() {
+    let (graph, mut context) = setup();
+    context.items = vec![Item {
+        kind: "product".into(),
+        id: "p1".into(),
+        label: "mug".into(),
+    }];
+    for text in [
+        "rate item mug -4",
+        "rate item mug - 4",
+        "rate item mug 2,5",
+        "rate item mug .5",
+    ] {
+        let resolution = graph.resolve(text, &context);
+        assert_eq!(target(&resolution), None, "{text}: {resolution:?}");
+    }
+    context.selection = vec![ItemRef {
+        kind: "product".into(),
+        id: "p1".into(),
+    }];
+    assert!(matches!(
+        graph.resolve("rate items 4", &context),
+        Resolution::Clarify {
+            reason: ClarifyReason::Ambiguous,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn contexts_and_names_stay_within_the_contract() {
+    let (mut graph, mut context) = setup();
+    context.schema_version = 2;
+    assert!(matches!(
+        graph.resolve("open cart", &context),
+        Resolution::NoMatch {
+            reason: NoMatchReason::UnsupportedContext,
+            ..
+        }
+    ));
+    for label in [String::new(), "a".repeat(201)] {
+        let bad = registration(
+            "demo.long",
+            json!([{"id": "demo.long.x", "kind": "route", "labels": {"en": label}}]),
+        );
+        assert!(graph.register(bad).is_err());
+    }
+}

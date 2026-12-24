@@ -137,7 +137,8 @@
             "tooLong",
             "negated",
             "multiStep",
-            "unrecognised"
+            "unrecognised",
+            "unsupportedContext"
           ]
         },
         "stamp": {

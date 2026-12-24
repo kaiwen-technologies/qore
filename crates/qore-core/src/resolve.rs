@@ -1,5 +1,6 @@
 //! Turning a command into a typed resolution.
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
 
@@ -10,9 +11,12 @@ use crate::graph::{Entry, Kind, Lexicon, ParamSpec, ParamType, Phrase};
 use crate::normalize::{
     Locale, MAX_INPUT_CHARS, MAX_TOKENS, ascii_fold, distance_within, noun_stems, tokenize,
 };
-use crate::{ContextSnapshot, Graph};
+use crate::{ContextSnapshot, Graph, SCHEMA_VERSION};
 
 const MAX_CANDIDATES: usize = 5;
+/// With more items than this no entity is picked, by name or by selection.
+const MAX_ITEMS: usize = 1_000;
+const MAX_LABEL_CHARS: usize = 200;
 /// Uncalibrated: no real model has been evaluated.
 const MIN_SIMILARITY: f32 = 0.6;
 
@@ -86,7 +90,7 @@ pub enum ClarifyReason {
     /// Only part of a name was said.
     Partial,
     MissingParameter,
-    /// A risky target matched only approximately.
+    /// A risky target matched only approximately, or in another number.
     ConfirmRisky,
     /// Suggested by the embedding provider.
     Semantic,
@@ -110,6 +114,8 @@ pub enum NoMatchReason {
     /// More than one command in one utterance; nothing is run.
     MultiStep,
     Unrecognised,
+    /// The context declares a schema version this engine does not know.
+    UnsupportedContext,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -273,6 +279,24 @@ struct Command<'a> {
     stems: Vec<Vec<String>>,
     context: &'a ContextSnapshot,
     lexicon: &'a Lexicon,
+    /// Item labels, tokenized on first use.
+    items: &'a OnceCell<Vec<Name>>,
+}
+
+/// The words of a label, each with its stems.
+type Name = Vec<(String, Vec<String>)>;
+
+fn name_of(label: &str, locale: Locale) -> Name {
+    if label.chars().nth(MAX_LABEL_CHARS).is_some() {
+        return Name::new();
+    }
+    tokenize(label, locale)
+        .into_iter()
+        .map(|word| {
+            let stems = noun_stems(&word, locale);
+            (word, stems)
+        })
+        .collect()
 }
 
 /// A definition whose phrase was said.
@@ -283,16 +307,50 @@ struct Hit<'a> {
     rank: (bool, usize, u8),
     params: BTreeMap<String, ParamValue>,
     missing: Vec<String>,
+    /// A plural was said where the target takes one entity.
+    plural: bool,
+    /// A singular was said where the name is plural: "tüm notu sil".
+    singular: bool,
+}
+
+/// Whether `spoken` is a plural form of the registered word.
+fn is_plural_of(spoken: &str, registered: &str, locale: Locale) -> bool {
+    match locale {
+        Locale::En => spoken
+            .strip_prefix(registered)
+            .is_some_and(|rest| matches!(rest, "s" | "es")),
+        Locale::Tr => {
+            let count = |w: &str| w.matches("lar").count() + w.matches("ler").count();
+            count(spoken) > count(registered)
+        }
+    }
+}
+
+/// A typo that cannot turn one statement about a verb into another.
+fn is_verb_typo(spoken: &str, registered: &str, locale: Locale) -> bool {
+    let (spoken, registered) = (ascii_fold(spoken), ascii_fold(registered));
+    if spoken == registered {
+        return true;
+    }
+    let sorted = |w: &str| {
+        let mut chars: Vec<char> = w.chars().collect();
+        chars.sort_unstable();
+        chars
+    };
+    locale == Locale::En
+        && (spoken.chars().count() < registered.chars().count()
+            || sorted(&spoken) == sorted(&registered))
 }
 
 impl Command<'_> {
-    /// Matches the phrase words in order; returns cost and used positions.
+    /// Matches the phrase words in order; returns the cost and the position of
+    /// each phrase word.
     fn align(
         &self,
         phrase: &Phrase,
         matches: &[HashMap<u32, WordMatch>],
-    ) -> Option<(u32, Vec<bool>)> {
-        let mut used = vec![false; self.words.len()];
+    ) -> Option<(u32, Vec<usize>)> {
+        let mut positions = Vec::with_capacity(phrase.words.len());
         let (mut from, mut total) = (0, 0);
         for (position, word) in phrase.words.iter().enumerate() {
             let (at, cost) = (from..self.words.len())
@@ -301,40 +359,33 @@ impl Command<'_> {
                     if phrase.verb_at != Some(position) {
                         return Some((at, found.cost));
                     }
-                    // An extra "m" in a verb may be a garbled negation ("eklme").
-                    let m = |w: &str| w.matches('m').count();
-                    let garbled = found.cost > 0
-                        && self.context.locale == Locale::Tr
-                        && m(&self.words[at]) > m(&self.lexicon.words[*word as usize].text);
-                    (!found.via_stem && !garbled).then_some((at, found.cost))
+                    // A verb takes no noun suffix, and a changed verb is often
+                    // another statement ("tamamladı") or its negation. Only
+                    // missing diacritics and, in English, a dropped or
+                    // swapped letter are typos.
+                    let registered = &self.lexicon.words[*word as usize].text;
+                    let typo = found.cost == 0
+                        || is_verb_typo(&self.words[at], registered, self.context.locale);
+                    (!found.via_stem && typo).then_some((at, found.cost))
                 })
                 .min_by_key(|&(at, cost)| (cost, at))?;
-            used[at] = true;
+            positions.push(at);
             from = at + 1;
             total += cost;
         }
-        Some((total, used))
+        Some((total, positions))
     }
 
     /// Finds `name` as consecutive unused words, allowing noun suffixes.
-    fn take(&self, name: &str, used: &mut [bool]) -> bool {
-        let locale = self.context.locale;
-        let name = tokenize(name, locale);
-        self.take_words(&name, used)
-    }
-
-    fn take_words(&self, name: &[String], used: &mut [bool]) -> bool {
-        let locale = self.context.locale;
+    fn take(&self, name: &[(String, Vec<String>)], used: &mut [bool]) -> bool {
         if name.is_empty() || name.len() > self.words.len() {
             return false;
         }
         for start in 0..=self.words.len() - name.len() {
-            let found = name.iter().enumerate().all(|(i, part)| {
+            let found = name.iter().enumerate().all(|(i, (word, stems))| {
                 !used[start + i]
-                    && (self.words[start + i] == *part
-                        || noun_stems(part, locale)
-                            .iter()
-                            .any(|s| self.stems[start + i].contains(s)))
+                    && (self.words[start + i] == *word
+                        || stems.iter().any(|s| self.stems[start + i].contains(s)))
             });
             if found {
                 used[start..start + name.len()].fill(true);
@@ -369,15 +420,27 @@ impl Command<'_> {
                 let labels = value.labels.get(&locale)?;
                 labels
                     .iter()
-                    .any(|label| self.take(label, used))
+                    .any(|label| self.take(&name_of(label, locale), used))
                     .then(|| ParamValue::Enum(value.value.clone()))
             }),
             ParamType::Entity => {
                 let kind = spec.entity_kind.as_deref()?;
+                if context.items.len() > MAX_ITEMS {
+                    return None;
+                }
+                let names = self.items.get_or_init(|| {
+                    context
+                        .items
+                        .iter()
+                        .map(|item| name_of(&item.label, locale))
+                        .collect()
+                });
                 let mut named = context
                     .items
                     .iter()
-                    .filter(|item| item.kind == kind && self.take(&item.label, used));
+                    .zip(names)
+                    .filter(|(item, name)| item.kind == kind && self.take(name, used))
+                    .map(|(item, _)| item);
                 if let Some(first) = named.next() {
                     // Two names in one command: ask which one.
                     return named
@@ -478,9 +541,13 @@ impl Graph {
             let Some(phrase) = lexicon.phrases[id as usize].as_ref() else {
                 continue;
             };
-            let Some((cost, mut used)) = command.align(phrase, &matches) else {
+            let Some((cost, positions)) = command.align(phrase, &matches) else {
                 continue;
             };
+            let mut used = vec![false; command.words.len()];
+            for &at in &positions {
+                used[at] = true;
+            }
             let Some(entry) = self.entries.get(&phrase.definition) else {
                 continue;
             };
@@ -498,10 +565,30 @@ impl Graph {
                     None => {}
                 }
             }
+            let plural = entry
+                .definition
+                .params
+                .iter()
+                .any(|p| p.kind == ParamType::Entity)
+                && phrase.words.iter().zip(&positions).any(|(&word, &at)| {
+                    is_plural_of(
+                        &command.words[at],
+                        &lexicon.words[word as usize].text,
+                        locale,
+                    )
+                });
             let module = self.modules.get(&entry.module_id);
             let named = module
                 .and_then(|m| m.names.get(&locale))
-                .is_some_and(|names| names.iter().any(|n| command.take_words(n, &mut used)));
+                .is_some_and(|names| {
+                    names.iter().any(|n| {
+                        let name: Name = n
+                            .iter()
+                            .map(|w| (w.clone(), noun_stems(w, locale)))
+                            .collect();
+                        command.take(&name, &mut used)
+                    })
+                });
             let route = entry.definition.kind == Kind::Route;
             let consumed = command.words.iter().zip(&used).all(|(word, used)| {
                 *used
@@ -521,6 +608,14 @@ impl Graph {
                 ),
                 params,
                 missing,
+                plural,
+                singular: phrase.words.iter().zip(&positions).any(|(&word, &at)| {
+                    is_plural_of(
+                        &lexicon.words[word as usize].text,
+                        &command.words[at],
+                        locale,
+                    )
+                }),
             };
             let better = best.get(entry.definition.id.as_str()).is_none_or(|old| {
                 (hit.cost, std::cmp::Reverse(hit.rank)) < (old.cost, std::cmp::Reverse(old.rank))
@@ -621,14 +716,14 @@ impl Graph {
                 .collect(),
             stamp,
         };
-        if permitted.len() > 1 {
+        if permitted.len() > 1 || hit.plural {
             return clarify(ClarifyReason::Ambiguous, &permitted, stamp);
         }
         if !hit.missing.is_empty() {
             return clarify(ClarifyReason::MissingParameter, &permitted, stamp);
         }
         let definition = &hit.entry.definition;
-        if tier == MatchTier::Fuzzy && definition.is_risky() {
+        if (tier == MatchTier::Fuzzy || hit.singular) && definition.is_risky() {
             return clarify(ClarifyReason::ConfirmRisky, &permitted, stamp);
         }
         let mut instance_id = None;
@@ -672,6 +767,9 @@ impl Graph {
             reason,
             stamp: self.stamp(context),
         };
+        if context.schema_version != SCHEMA_VERSION {
+            return no_match(NoMatchReason::UnsupportedContext);
+        }
         if text.chars().nth(MAX_INPUT_CHARS).is_some() {
             return no_match(NoMatchReason::TooLong);
         }
@@ -683,11 +781,13 @@ impl Graph {
             return no_match(NoMatchReason::TooLong);
         }
         let lexicon = self.lexicon(locale);
+        let items = OnceCell::new();
         let command = |words: Vec<String>| Command {
             stems: words.iter().map(|w| noun_stems(w, locale)).collect(),
             words,
             context,
             lexicon,
+            items: &items,
         };
         // "arama" is a verbal noun when it names a place, else "do not call".
         let names_a_place = || {

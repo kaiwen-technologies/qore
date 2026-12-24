@@ -91,5 +91,5 @@ export type Resolution = { stamp: Stamp } & (
       candidates: Candidate[];
     }
   | { outcome: "denied"; targetId: string; missingPermissions: string[] }
-  | { outcome: "noMatch"; reason: "empty" | "tooLong" | "negated" | "multiStep" | "unrecognised" }
+  | { outcome: "noMatch"; reason: "empty" | "tooLong" | "negated" | "multiStep" | "unrecognised" | "unsupportedContext" }
 );

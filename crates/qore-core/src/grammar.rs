@@ -14,21 +14,26 @@ const TR_VERBS: &[&str] = &[
     "goster", "guncelle", "indir", "isaretle", "kaldir", "kapat", "kaydet", "kopyala", "koy",
     "kur", "olustur", "onayla", "oynat", "paylas", "sec", "sifirla", "sil", "tamamla", "tara",
     "tasi", "temizle", "uygula", "ver", "yap", "yaz", "yayinla", "yedekle", "yenile", "yolla",
-    "yukle",
+    "yukle", "kal", "ol",
 ];
+
+pub(crate) fn is_builtin_tr_verb(folded: &str) -> bool {
+    TR_VERBS.contains(&folded)
+}
 
 /// Beginnings of what can follow `-ma`/`-me` only in a negated (or otherwise
 /// "not doing") verb form. Noun endings such as `-yi` and `-si` are absent.
 const TR_NEGATIVE_ENDINGS: &[&str] = &[
     "yin", "sin", "yalim", "yelim", "yayim", "yeyim", "yasin", "yesin", "mali", "meli", "yaca",
     "yece", "yca", "yce", "z", "di", "mis", "dan", "den", "sana", "sene", "sa", "se", "yip", "mak",
-    "mek", "ksizin",
+    "mek", "ksizin", "yiv", "yegor", "yabil", "yebil",
 ];
 
 /// The same, recognisable without knowing the verb.
 const TR_NEGATIVE_SUFFIXES: &[&str] = &[
     "mayin", "meyin", "masin", "mesin", "mayiniz", "meyiniz", "mayalim", "meyelim", "miyorum",
-    "miyoruz", "muyorum", "muyoruz", "mamali", "memeli", "madan", "meden",
+    "miyoruz", "muyorum", "muyoruz", "mamali", "memeli", "madan", "meden", "madi", "medi", "madim",
+    "medim",
 ];
 
 /// Diacritic-folded. "not" and "no" are absent here: `not` is Turkish for "note".
@@ -46,16 +51,23 @@ const TR_NEGATION_WORDS: &[&str] = &[
     "hayir",
     "yok",
     "olmaz",
+    "iptal",
+    "deme",
+    "demedim",
+    "demeyin",
+    "bosver",
     "dont",
     "never",
+    "cant",
+    "mustnt",
 ];
 
 const EN_NEGATION_WORDS: &[&str] = &[
-    "dont", "never", "not", "no", "without", "wont", "cant", "cannot", "doesnt", "didnt",
-    "shouldnt", "isnt", "arent", "avoid",
+    "dont", "never", "not", "no", "nothing", "none", "nobody", "neither", "nor", "without", "nope",
+    "nah", "nt", "refrain", "avoid", "wont", "cant", "cannot", "doesnt", "didnt", "shouldnt",
+    "mustnt", "neednt", "shant", "wouldnt", "couldnt", "isnt", "arent", "wasnt", "werent", "aint",
+    "hadnt", "hasnt", "havent",
 ];
-
-const TR_DEMONSTRATIVES: &[&str] = &["bunu", "onu", "sunu", "bunlari", "onlari", "sunlari"];
 
 /// Words that carry no meaning of their own in a command.
 pub(crate) fn is_filler(word: &str, locale: Locale) -> bool {
@@ -170,6 +182,25 @@ enum Negation {
     Bare,
 }
 
+/// Passive and causative endings: the negation of `sildir` is a negation.
+const TR_VOICE_SUFFIXES: &[&str] = &["il", "in", "ul", "un", "dir", "dur", "tir", "tur", "t"];
+
+fn is_voiced_verb(folded: &str, lexicon: &Lexicon) -> bool {
+    is_tr_verb(folded, lexicon)
+        || TR_VOICE_SUFFIXES
+            .iter()
+            .filter_map(|s| folded.strip_suffix(s))
+            .any(|stem| is_tr_verb(stem, lexicon))
+}
+
+/// A negative suffix written apart from its verb: "sil me", "sil' meyin".
+fn is_detached_negation(folded: &str) -> bool {
+    matches!(folded, "ma" | "me" | "maz" | "mez" | "may" | "mey")
+        || ["mayin", "meyin", "masin", "mesin"]
+            .iter()
+            .any(|s| folded.starts_with(s))
+}
+
 fn negation_of(folded: &str, locale: Locale, lexicon: &Lexicon) -> Negation {
     let words = match locale {
         Locale::Tr => TR_NEGATION_WORDS,
@@ -190,11 +221,22 @@ fn negation_of(folded: &str, locale: Locale, lexicon: &Lexicon) -> Negation {
     let mut result = Negation::None;
     for (at, _) in folded.char_indices().skip(1) {
         let (stem, rest) = folded.split_at(at);
-        if !rest.starts_with('m') || !is_tr_verb(stem, lexicon) {
+        if !is_voiced_verb(stem, lexicon) {
             continue;
         }
+        // "cannot": sil-emem, ayarla-yamam.
+        if ["ama", "eme", "yama", "yeme"]
+            .iter()
+            .any(|s| rest.starts_with(s))
+        {
+            return Negation::Certain;
+        }
         // Progressive negation drops the vowel: sil-miyor, sil-miycem.
-        if rest.starts_with("miy") || rest.starts_with("muy") {
+        if ["miy", "muy", "mic", "muc"]
+            .iter()
+            .any(|s| rest.starts_with(s))
+            || matches!(rest, "mi" | "mu" | "may" | "mey")
+        {
             return Negation::Certain;
         }
         if let Some(ending) = rest.strip_prefix("ma").or_else(|| rest.strip_prefix("me")) {
@@ -261,6 +303,7 @@ pub(crate) fn is_negated(
         .iter()
         .any(|w| matches!(w.as_str(), "iptal" | "birak" | "vazgec"));
     for (at, word) in folded.iter().enumerate() {
+        let previous = at.checked_sub(1).map(|i| folded[i].as_str());
         if cancels
             && ["meyi", "mayi", "mekten", "maktan"]
                 .iter()
@@ -268,13 +311,28 @@ pub(crate) fn is_negated(
         {
             return true;
         }
-        if locale == Locale::En
-            && word == "stop"
-            && folded.get(at + 1).is_some_and(|next| next.ends_with("ing"))
+        if locale == Locale::Tr
+            && is_detached_negation(word)
+            && previous.is_some_and(|p| is_voiced_verb(p, lexicon))
         {
             return true;
         }
-        match negation_of(word, locale, lexicon) {
+        // "don t", split by a keyboard or a speech engine.
+        if word == "t"
+            && previous.is_some_and(|p| matches!(p, "don" | "doesn" | "won" | "can" | "mustn"))
+        {
+            return true;
+        }
+        // "stop delete note"; a registered "Stop workout" is exempt below.
+        let negation = if locale == Locale::En
+            && folded.len() > 1
+            && matches!(word.as_str(), "stop" | "cancel" | "abort")
+        {
+            Negation::Certain
+        } else {
+            negation_of(word, locale, lexicon)
+        };
+        match negation {
             Negation::None => {}
             Negation::Certain => {
                 if !inside_phrase(words, at, locale, lexicon) {
@@ -282,22 +340,10 @@ pub(crate) fn is_negated(
                 }
             }
             Negation::Bare => {
-                if inside_phrase(words, at, locale, lexicon) || names_a_place() {
-                    continue;
-                }
-                let after = &folded[at + 1..];
-                let predicate = words[at + 1..].iter().all(|w| {
-                    is_filler(w, locale) || TR_DEMONSTRATIVES.contains(&ascii_fold(w).as_str())
-                });
-                // Inverted order: "silme notlarımı".
-                let inverted = !after.iter().any(|w| is_tr_verb(w, lexicon))
-                    && after.iter().any(|w| {
-                        TR_DEMONSTRATIVES.contains(&w.as_str())
-                            || ["yi", "yu", "ni", "nu", "imi", "umu"]
-                                .iter()
-                                .any(|s| w.ends_with(s))
-                    });
-                if predicate || inverted {
+                // A verbal noun only if it is part of a name, or qualifies what
+                // a later verb acts on: "tarama başlat".
+                let verb_follows = folded[at + 1..].iter().any(|w| is_tr_verb(w, lexicon));
+                if !verb_follows && !inside_phrase(words, at, locale, lexicon) && !names_a_place() {
                     return true;
                 }
             }
@@ -356,15 +402,30 @@ pub(crate) fn date(word: &str, locale: Locale, today: Option<&str>) -> Option<St
     Some(format!("{y:04}-{m:02}-{d:02}"))
 }
 
-/// Digits only; spelled-out numbers are not supported.
+/// Digits only, optionally negative; spelled-out numbers are not supported.
+/// The locale decides the decimal mark, and the other mark is accepted only as
+/// well-formed thousands grouping. Anything else is refused rather than guessed.
 pub(crate) fn number(word: &str, locale: Locale) -> Option<f64> {
-    if !word.starts_with(|c: char| c.is_ascii_digit()) {
+    let (decimal, group) = match locale {
+        Locale::Tr => (',', '.'),
+        Locale::En => ('.', ','),
+    };
+    let unsigned = word.strip_prefix('-').unwrap_or(word);
+    let (whole, fraction) = match unsigned.split_once(decimal) {
+        Some((whole, fraction)) => (whole, Some(fraction)),
+        None => (unsigned, None),
+    };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let groups: Vec<&str> = whole.split(group).collect();
+    let grouped = groups.len() == 1
+        || (groups[0].len() <= 3
+            && !groups[0].starts_with('0')
+            && groups[1..].iter().all(|g| g.len() == 3));
+    if !grouped || !groups.iter().all(|g| digits(g)) || !fraction.is_none_or(digits) {
         return None;
     }
-    let text = match locale {
-        Locale::Tr => word.replace(',', "."),
-        Locale::En => word.replace(',', ""),
-    };
+    let sign = if unsigned.len() < word.len() { "-" } else { "" };
+    let text = format!("{sign}{}.{}", groups.concat(), fraction.unwrap_or("0"));
     text.parse().ok().filter(|n: &f64| n.is_finite())
 }
 
@@ -373,5 +434,32 @@ pub(crate) fn boolean(word: &str, locale: Locale) -> Option<bool> {
         (Locale::Tr, "açık" | "evet") | (Locale::En, "on" | "yes") => Some(true),
         (Locale::Tr, "kapalı") | (Locale::En, "off") => Some(false),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_are_read_by_locale_or_refused() {
+        assert_eq!(number("1.000", Locale::Tr), Some(1000.0));
+        assert_eq!(number("1.000,5", Locale::Tr), Some(1000.5));
+        assert_eq!(number("1,000", Locale::En), Some(1000.0));
+        assert_eq!(number("2,5", Locale::Tr), Some(2.5));
+        assert_eq!(number("-5", Locale::En), Some(-5.0));
+        for (text, locale) in [
+            ("2,5", Locale::En),
+            ("2.5", Locale::Tr),
+            ("1.0000", Locale::Tr),
+            ("0.500", Locale::Tr),
+            (".5", Locale::En),
+            ("1'000", Locale::En),
+            ("±5", Locale::En),
+            ("+5", Locale::En),
+            ("1e3", Locale::En),
+        ] {
+            assert_eq!(number(text, locale), None, "{text}");
+        }
     }
 }

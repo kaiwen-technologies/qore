@@ -120,3 +120,71 @@ fn verbal_nouns_and_lookalikes_are_not_negations() {
         &graph.resolve("don't turn on do not disturb", &context)
     ));
 }
+
+#[test]
+fn apostrophes_split_suffixes_and_inverted_objects_stay_negated() {
+    let (graph, context) = everything(Locale::Tr);
+    let mut texts = Vec::new();
+    for apostrophe in ["'", "’", "‘", "´", "`", "′", "＇", "ʼ"] {
+        for gap in [("", ""), (" ", ""), ("", " "), (" ", " ")] {
+            for suffix in ["me", "meyin"] {
+                texts.push(format!("notu sil{}{apostrophe}{}{suffix}", gap.0, gap.1));
+            }
+        }
+        for suffix in ["ma", "mayın", "maz", "mı"] {
+            texts.push(format!("görevi tamamla{apostrophe}{suffix}"));
+        }
+    }
+    texts.extend(
+        [
+            "silme notu",
+            "silme notları",
+            "silme bu notu",
+            "silme antrenman",
+            "tamamlama görevi",
+            "açma bildirimleri",
+            "gönderme ödeme",
+            "notu sil me",
+            "notu sil-me",
+        ]
+        .map(String::from),
+    );
+    for text in texts {
+        let resolution = graph.resolve(&text, &context);
+        assert!(negated(&resolution), "{text}: {resolution:?}");
+    }
+    let (graph, context) = everything(Locale::En);
+    for text in [
+        "delete nothing",
+        "mustn't delete note",
+        "stop delete note",
+        "cancel delete note",
+        "don´t delete note",
+        "don t delete note",
+        "delete note cancel",
+    ] {
+        let resolution = graph.resolve(text, &context);
+        assert!(negated(&resolution), "{text}: {resolution:?}");
+    }
+}
+
+#[test]
+fn statements_about_a_verb_do_not_run_it() {
+    let (graph, context) = everything(Locale::Tr);
+    for verb in [
+        "tamamladı",
+        "tamamladım",
+        "tamamlandı",
+        "tamamlıyor",
+        "tamamlayacağım",
+        "tamamlasam",
+        "tamamladın mı",
+        "tamamlar",
+    ] {
+        let resolution = graph.resolve(&format!("görevi {verb}"), &context);
+        assert!(
+            !matches!(resolution, Resolution::Resolved { .. }),
+            "{verb}: {resolution:?}"
+        );
+    }
+}

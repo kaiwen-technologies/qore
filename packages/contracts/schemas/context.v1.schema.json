@@ -78,10 +78,12 @@
             "type": "string"
           },
           "label": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 200
           }
         }
-      }
+      },
+      "maxItems": 1000
     },
     "permissions": {
       "type": "array",

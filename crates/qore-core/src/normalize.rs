@@ -43,31 +43,142 @@ pub(crate) fn ascii_fold(word: &str) -> String {
         .collect()
 }
 
-/// Splits into words. Apostrophe suffixes are dropped in Turkish (`Ayarlar'a`)
-/// and English possessives (`today's`); other apostrophes are removed so that
-/// `don't` becomes `dont`. ISO dates and decimals stay whole.
+/// Every character people type or paste for an apostrophe.
+fn is_apostrophe(c: char) -> bool {
+    matches!(
+        c,
+        '\'' | '`'
+            | '´'
+            | '‘'
+            | '’'
+            | '‚'
+            | '‛'
+            | '′'
+            | '‵'
+            | '＇'
+            | 'ʹ'
+            | 'ʻ'
+            | 'ʼ'
+            | 'ʽ'
+            | 'ˈ'
+            | 'ˊ'
+            | 'ˋ'
+            | 'ꞌ'
+    )
+}
+
+fn is_dash(c: char) -> bool {
+    matches!(
+        c,
+        '-' | '‐' | '‑' | '‒' | '–' | '—' | '―' | '−' | '﹣' | '－'
+    )
+}
+
+/// Symbols that change what a neighbouring number means.
+fn alters_number(c: char) -> bool {
+    matches!(
+        c,
+        '+' | '±' | '~' | '<' | '>' | '≤' | '≥' | '/' | '*' | '^' | '='
+    )
+}
+
+/// The only endings Turkish writes after an apostrophe: noun case, possessive
+/// and plural. Anything else, above all a negation (`tamamla'ma`), stays part
+/// of its word.
+const APOSTROPHE_SUFFIXES: &[&str] = &[
+    "a", "e", "ı", "i", "u", "ü", "ya", "ye", "yı", "yi", "yu", "yü", "da", "de", "ta", "te",
+    "dan", "den", "tan", "ten", "ın", "in", "un", "ün", "nın", "nin", "nun", "nün", "na", "ne",
+    "nı", "ni", "nu", "nü", "nda", "nde", "ndan", "nden", "la", "le", "yla", "yle", "daki", "deki",
+    "taki", "teki", "lar", "ler", "ları", "leri", "ım", "im", "um", "üm",
+];
+
+/// `last` is true for the final word of the command.
+fn without_apostrophes(word: &str, locale: Locale, last: bool) -> String {
+    let word = word.trim_matches('\'');
+    if let Some((stem, suffix)) = word.split_once('\'') {
+        // Verbs never take an apostrophe, so nothing is cut off one.
+        if locale == Locale::Tr
+            && APOSTROPHE_SUFFIXES.contains(&suffix)
+            && !crate::grammar::is_builtin_tr_verb(&ascii_fold(stem))
+        {
+            return stem.to_owned();
+        }
+    }
+    let kept = match locale {
+        // "delete the note's" breaks off before what it was about to name.
+        Locale::En if !last => word.strip_suffix("'s").unwrap_or(word),
+        _ => word,
+    };
+    // An apostrophe between digits is kept so that the number is rejected.
+    let chars: Vec<char> = kept.chars().collect();
+    let digit = |i: usize| chars.get(i).is_some_and(char::is_ascii_digit);
+    chars
+        .iter()
+        .enumerate()
+        .filter(|&(i, &c)| c != '\'' || (i > 0 && digit(i - 1) && digit(i + 1)))
+        .map(|(_, &c)| c)
+        .collect()
+}
+
+/// Splits into words. Turkish noun suffixes after an apostrophe are dropped
+/// (`Ayarlar'a`), as are English possessives (`today's`); other apostrophes are
+/// removed so that `don't` becomes `dont`. ISO dates and numbers stay whole,
+/// with their sign, so that a number is never silently changed.
 pub(crate) fn tokenize(text: &str, locale: Locale) -> Vec<String> {
     let folded = fold_case(text, locale);
     let chars: Vec<char> = folded.chars().collect();
     let digit = |i: usize| chars.get(i).is_some_and(char::is_ascii_digit);
+    let alphanumeric = |i: usize| chars.get(i).is_some_and(|c| c.is_alphanumeric());
     let mut words = vec![String::new()];
-    for (i, &c) in chars.iter().enumerate() {
-        let apostrophe = matches!(c, '\'' | '’' | '‘' | 'ʼ' | '`');
-        let joiner = matches!(c, '-' | '.' | ',') && i > 0 && digit(i - 1) && digit(i + 1);
-        if c.is_alphanumeric() || joiner || apostrophe {
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        let after_word = i > 0 && alphanumeric(i - 1);
+        let next_digit = digit(i + 1);
+        let push = if c.is_alphanumeric() && !is_apostrophe(c) {
+            Some(c)
+        } else if is_apostrophe(c) {
+            Some('\'')
+        } else if (is_dash(c) || matches!(c, '.' | ',')) && after_word && next_digit {
+            Some(if is_dash(c) { '-' } else { c })
+        } else if (matches!(c, '.' | ',') && next_digit)
+            || (alters_number(c) && (next_digit || (i > 0 && digit(i - 1))))
+        {
+            Some(c)
+        } else {
+            None
+        };
+        if let Some(c) = push {
             if let Some(word) = words.last_mut() {
-                word.push(if apostrophe { '\'' } else { c });
+                word.push(c);
             }
-        } else if words.last().is_some_and(|w| !w.is_empty()) {
-            words.push(String::new());
+        } else {
+            if words.last().is_some_and(|w| !w.is_empty()) {
+                words.push(String::new());
+            }
+            // A dash before a number, even spaced, is a minus sign.
+            if is_dash(c) && !after_word {
+                let mut next = i + 1;
+                while chars.get(next).is_some_and(|c| c.is_whitespace()) {
+                    next += 1;
+                }
+                if digit(next) {
+                    if let Some(word) = words.last_mut() {
+                        word.push('-');
+                    }
+                    i = next;
+                    continue;
+                }
+            }
         }
+        i += 1;
     }
+    words.retain(|word| !word.is_empty());
+    let count = words.len();
     words
-        .into_iter()
-        .map(|word| match word.split_once('\'') {
-            Some((stem, _)) if locale == Locale::Tr && !stem.is_empty() => stem.to_owned(),
-            _ => word.strip_suffix("'s").unwrap_or(&word).replace('\'', ""),
-        })
+        .iter()
+        .enumerate()
+        .map(|(i, word)| without_apostrophes(word, locale, i + 1 == count))
         .filter(|word| !word.is_empty())
         .collect()
 }
@@ -183,6 +294,27 @@ mod tests {
             tokenize("Don’t open today's 2026-01-02, 3,5.", Locale::En),
             ["dont", "open", "today", "2026-01-02", "3,5"]
         );
+    }
+
+    #[test]
+    fn keeps_negations_after_any_apostrophe() {
+        for apostrophe in ['\'', '’', '‘', '´', '`', '′', '＇', 'ʼ'] {
+            for suffix in ["ma", "me", "mayın", "meyin", "maz", "mez", "mı"] {
+                let text = format!("sil{apostrophe}{suffix}");
+                assert_eq!(tokenize(&text, Locale::Tr), [format!("sil{suffix}")]);
+            }
+        }
+        assert_eq!(tokenize("'sil'me", Locale::Tr), ["silme"]);
+    }
+
+    #[test]
+    fn never_drops_a_sign_or_a_separator() {
+        for text in ["-5", "- 5", "−5", "–5"] {
+            assert_eq!(tokenize(text, Locale::En), ["-5"], "{text}");
+        }
+        for text in ["2,5", ".5", "1.000", "±5", "1/2", "+5"] {
+            assert_eq!(tokenize(text, Locale::En), [text]);
+        }
     }
 
     #[test]
