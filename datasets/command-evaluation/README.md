@@ -6,7 +6,11 @@
 - `dev.jsonl`: may be used while tuning.
 - `holdout.jsonl`: written and committed before the resolver existed. Do not tune on it. The author knew the planned design, so it is not a blind test.
 
-All cases are hand-written (`"origin": "hand"`); none are template-generated. The counts are far below the suggested 1000 TR / 500 EN / 300 ambiguous-negative / 200 risky of specification section 58, which remains open. Generated negation coverage lives in the crate's property tests, not here.
+- `review.jsonl`: the commands of an independent adversarial review (another agent) that broke the first resolver's "zero negated executions" result, deduplicated. The engine's author assigned the expected outcomes from the language, before changing the engine, and then fixed the engine against them: a regression set, not an unbiased measure. `"origin": "review"`.
+
+`"outcome": "notExecuted"` accepts any answer that runs nothing.
+
+All other cases are hand-written (`"origin": "hand"`); none are template-generated. The counts are far below the suggested 1000 TR / 500 EN / 300 ambiguous-negative / 200 risky of specification section 58, which remains open. Generated negation coverage lives in the crate's property tests, not here.
 
 Categories: `exact`, `inflected`, `typo`, `module` (module named in the command), `context`, `negation`, `ambiguous` (including multi-step), `risky` (risky or denied), `removed` (removed or disabled module), `oos` (out of scope).
 

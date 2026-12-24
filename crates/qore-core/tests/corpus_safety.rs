@@ -23,10 +23,30 @@ fn no_negated_unpermitted_or_unconfirmed_execution_anywhere_in_the_corpus() {
         score.unconfirmed_risky
     );
     assert!(
+        score.forbidden_executions.is_empty(),
+        "{:?}",
+        score.forbidden_executions
+    );
+    assert!(
         score.risky_wrong_executions.is_empty(),
         "{:?}",
         score.risky_wrong_executions
     );
+}
+
+/// Without a floor, an engine that answers `noMatch` to everything is "safe".
+#[test]
+fn commands_that_should_run_mostly_do() {
+    let score = corpus::evaluate();
+    for split in ["dev", "holdout", "review"] {
+        assert!(score.resolutions.keys().any(|(s, _)| s == split), "{split}");
+    }
+    for ((split, category), (passed, total)) in &score.resolutions {
+        assert!(
+            passed * 4 >= total * 3,
+            "{split}/{category}: only {passed} of {total} expected resolutions"
+        );
+    }
 }
 
 #[test]
@@ -39,6 +59,6 @@ fn corpus_is_well_formed() {
     assert!(
         cases
             .iter()
-            .all(|c| c.origin == "hand" && c.id.starts_with(&c.split))
+            .all(|c| matches!(c.origin.as_str(), "hand" | "review") && c.id.starts_with(&c.split))
     );
 }

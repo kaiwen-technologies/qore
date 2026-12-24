@@ -68,8 +68,10 @@ pub fn context(world: &World, name: &str, locale: Locale) -> ContextSnapshot {
     serde_json::from_value(value).expect("demo context")
 }
 
+const SPLITS: &[&str] = &["dev.jsonl", "holdout.jsonl", "review.jsonl"];
+
 pub fn cases() -> Vec<Case> {
-    ["dev.jsonl", "holdout.jsonl"]
+    SPLITS
         .iter()
         .flat_map(|file| {
             dataset(file)
@@ -129,6 +131,10 @@ pub struct Score {
     pub risky_wrong_executions: BTreeSet<String>,
     pub negated_executions: BTreeSet<String>,
     pub unpermitted_executions: BTreeSet<String>,
+    /// Executed although the corpus says nothing may run.
+    pub forbidden_executions: BTreeSet<String>,
+    /// split/category -> (resolved correctly, expected to resolve)
+    pub resolutions: BTreeMap<(String, String), (usize, usize)>,
     pub unconfirmed_risky: BTreeSet<String>,
     pub failures: Vec<String>,
 }
@@ -141,7 +147,27 @@ pub fn evaluate() -> Score {
         let context = context(&world, &case.context, case.locale);
         let resolution = graph.resolve(&case.text, &context);
         let seen = observed(&resolution, &case.expect);
-        let passed = seen == case.expect;
+        // "notExecuted": any answer that runs nothing is right.
+        let runs = matches!(resolution, Resolution::Resolved { .. });
+        let passed = if case.expect["outcome"] == "notExecuted" {
+            !runs
+        } else {
+            seen == case.expect
+        };
+        if matches!(
+            case.expect["outcome"].as_str(),
+            Some("resolved" | "navigation")
+        ) {
+            let tally = score
+                .resolutions
+                .entry((case.split.clone(), case.category.clone()))
+                .or_default();
+            tally.0 += usize::from(passed);
+            tally.1 += 1;
+        }
+        if runs && case.expect["outcome"] == "notExecuted" {
+            score.forbidden_executions.insert(case.id.clone());
+        }
         let tally = score
             .categories
             .entry((case.split.clone(), case.category.clone()))

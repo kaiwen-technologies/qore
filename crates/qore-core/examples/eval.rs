@@ -30,6 +30,11 @@ fn main() {
         "risky without confirmation: {}",
         score.unconfirmed_risky.len()
     );
+    println!("forbidden executions: {}", score.forbidden_executions.len());
+    println!("expected resolutions met:");
+    for ((split, category), (passed, total)) in &score.resolutions {
+        println!("  {split:<8} {category:<10} {passed}/{total}");
+    }
     println!("failures: {}", score.failures.len());
     for failure in &score.failures {
         println!("  {failure}");
