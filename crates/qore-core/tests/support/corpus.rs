@@ -68,7 +68,7 @@ pub fn context(world: &World, name: &str, locale: Locale) -> ContextSnapshot {
     serde_json::from_value(value).expect("demo context")
 }
 
-const SPLITS: &[&str] = &["dev.jsonl", "holdout.jsonl", "review.jsonl"];
+const SPLITS: &[&str] = &["dev.jsonl", "holdout.jsonl", "review.jsonl", "blind.jsonl"];
 
 pub fn cases() -> Vec<Case> {
     SPLITS
