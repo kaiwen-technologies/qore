@@ -367,3 +367,41 @@ fn an_update_replaces_a_module_or_changes_nothing() {
     graph.set_module_enabled("demo.notes", true);
     assert!(resolved(&graph, "open sorting"));
 }
+
+#[test]
+fn a_question_about_a_component_offers_its_instances() {
+    let (mut graph, mut context) = setup();
+    for id in ["left", "right"] {
+        let instance = Instance {
+            instance_id: id.into(),
+            definition_id: "demo.notes.sort".into(),
+        };
+        graph.mount(instance).unwrap();
+    }
+    context.focus = Some("left".into());
+    let asked = graph.resolve("reverse sorting?", &context);
+    let Resolution::Clarify { candidates, .. } = &asked else {
+        panic!("{asked:?}");
+    };
+    assert_eq!(candidates[0].instance_ids, ["left", "right"]);
+    let mut answer = choice("sort", &[]);
+    answer.instance_id = Some(candidates[0].instance_ids[1].clone());
+    assert!(matches!(
+        graph.choose(&asked, &answer, &context),
+        Ok(Resolution::Resolved { intent: Intent::Invoke { instance_id: Some(id), .. }, .. })
+            if id == "right"
+    ));
+}
+
+#[test]
+fn a_choice_with_unknown_fields_is_refused() {
+    let read = |value| serde_json::from_value::<Choice>(value);
+    let good = json!({"targetId": "a", "params": {"n": {"type": "number", "value": 1}}});
+    assert!(read(good.clone()).is_ok());
+    let mut extra = good.clone();
+    extra["extra"] = json!(true);
+    assert!(read(extra).is_err());
+    let mut extra = good;
+    extra["params"]["n"]["extra"] = json!(true);
+    assert!(read(extra).is_err());
+}

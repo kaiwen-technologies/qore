@@ -39,7 +39,12 @@ pub enum NavigationCommand {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type", content = "value", rename_all = "lowercase")]
+#[serde(
+    tag = "type",
+    content = "value",
+    rename_all = "lowercase",
+    deny_unknown_fields
+)]
 pub enum ParamValue {
     Number(f64),
     Date(String),
@@ -836,7 +841,7 @@ impl Graph {
     }
 
     /// A question may open a page but does not run an action.
-    fn asked(resolution: Resolution, question: bool) -> Resolution {
+    fn asked(&self, resolution: Resolution, question: bool) -> Resolution {
         match resolution {
             Resolution::Resolved {
                 intent:
@@ -846,19 +851,19 @@ impl Graph {
                         params,
                         ..
                     },
-                confirmation,
                 stamp,
                 ..
-            } if question && kind != Kind::Route => Resolution::Clarify {
-                reason: ClarifyReason::Uncertain,
-                candidates: vec![Candidate {
-                    target_id,
-                    requires_confirmation: confirmation == Confirmation::Required,
-                    params,
-                    missing_params: Vec::new(),
-                    instance_ids: Vec::new(),
-                }],
-                stamp,
+            } if question && kind != Kind::Route => match self.entries.get(target_id.as_str()) {
+                Some(entry) => Resolution::Clarify {
+                    reason: ClarifyReason::Uncertain,
+                    candidates: vec![self.candidate(entry, params)],
+                    stamp,
+                },
+                // It has just been resolved from there.
+                None => Resolution::NoMatch {
+                    reason: NoMatchReason::Unrecognised,
+                    stamp,
+                },
             },
             other => other,
         }
@@ -926,7 +931,7 @@ impl Graph {
         let command = command(words);
         let exact = self.full_hits(&command, false);
         if !exact.is_empty() {
-            return Self::asked(self.settle(exact, MatchTier::Exact, context), question);
+            return self.asked(self.settle(exact, MatchTier::Exact, context), question);
         }
         let fuzzy = self.full_hits(&command, true);
         // Never offer the action of a negation that nothing else explains.
@@ -937,7 +942,7 @@ impl Graph {
             return no_match(NoMatchReason::MultiStep);
         }
         if !fuzzy.is_empty() {
-            return Self::asked(self.settle(fuzzy, MatchTier::Fuzzy, context), question);
+            return self.asked(self.settle(fuzzy, MatchTier::Fuzzy, context), question);
         }
         let partial = self.partial_hits(&command);
         if partial.is_empty() {
