@@ -19,6 +19,7 @@ text -> normalize -> negation -> navigation -> exact phrase -> fuzzy -> partial 
 - **Resolution:** `resolved`, `clarify`, `denied` or `noMatch`, stamped with workspace ID, graph revision and context revision. Qore never executes.
 - **Embeddings:** an optional provider that can only suggest. None ships.
 - **Contracts:** `packages/contracts` holds the version 1 JSON Schemas, TypeScript types and fixtures shared with the Rust tests.
-- **Example host:** `examples/cli-host`, independent of Qne.
+- **TypeScript SDK:** `packages/sdk` is the host's side: context revisions, typed modules, and the order resolve, confirm, authorize, check, run. The host supplies the transport to the engine.
+- **Example hosts:** `examples/cli-host` and `examples/stdio-host`, independent of Qne.
 
 Decisions are in [`docs/adr/`](docs/adr/README.md). Measured results are in [`docs/reports/`](docs/reports/wp-00-resolver.md).

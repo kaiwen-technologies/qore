@@ -102,3 +102,24 @@ export type Resolution = { stamp: Stamp } & (
   | { outcome: "denied"; targetId: string; missingPermissions: string[] }
   | { outcome: "noMatch"; reason: "empty" | "tooLong" | "negated" | "multiStep" | "unrecognised" | "unsupportedContext" }
 );
+
+/** A component that is on screen. */
+export interface Instance {
+  instanceId: string;
+  definitionId: string;
+}
+
+/** Why something resolved earlier no longer applies. */
+export type Stale = "notResolved" | "workspace" | "graph" | "context" | "permission";
+
+/** Why a choice does not answer a clarification. */
+export type ChoiceError =
+  | { code: "stale"; detail: Stale }
+  /** Not a clarification, or it does not contain this target. */
+  | { code: "notOffered" }
+  /** Required parameters that neither the command nor the choice gives. */
+  | { code: "missing"; detail: string[] }
+  /** An unknown parameter, or a value that it does not allow. */
+  | { code: "invalid"; detail: string }
+  /** Several instances are mounted, or not the one that was chosen. */
+  | { code: "instance" };

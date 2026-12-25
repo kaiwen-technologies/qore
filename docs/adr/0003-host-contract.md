@@ -13,6 +13,8 @@ Doubt gives `clarify` (ADR-0001), but the host had no way to go on from there: i
 3. **A candidate carries what the command said** (`params`), what is missing, and the instances to pick from. An entity is left out when the command used a plural, because "delete notes" does not mean the one selected note.
 4. **`Graph::update` replaces a module or changes nothing.** The module stays disabled if it was. Components that still exist stay mounted. Every earlier resolution becomes stale.
 
+5. **The SDK keeps the order.** `packages/sdk` asks for confirmation first and lets the engine check freshness last, directly before the handler. Any change of context or modules on the way, or a newer command, means that nothing runs.
+
 ## Consequences
 
 - The host needs one more call and never builds an intent itself.
