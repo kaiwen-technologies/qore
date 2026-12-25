@@ -393,6 +393,10 @@ fn parse_iso(date: &str) -> Option<(u32, u32, u32)> {
     ((1..=12).contains(&m) && (1..=days_in(y, m)).contains(&d)).then_some((y, m, d))
 }
 
+pub(crate) fn is_iso_date(date: &str) -> bool {
+    parse_iso(date).is_some()
+}
+
 /// An ISO date, or "today"/"tomorrow" relative to the host's date.
 pub(crate) fn date(word: &str, locale: Locale, today: Option<&str>) -> Option<String> {
     if parse_iso(word).is_some() {

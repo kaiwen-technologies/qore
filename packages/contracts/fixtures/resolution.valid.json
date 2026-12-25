@@ -73,5 +73,52 @@
       "graphRevision": 1,
       "contextRevision": 7
     }
+  },
+  {
+    "outcome": "clarify",
+    "reason": "ambiguous",
+    "candidates": [
+      {
+        "targetId": "demo.recipes.sorting",
+        "requiresConfirmation": false,
+        "params": {
+          "up": {
+            "type": "bool",
+            "value": true
+          }
+        },
+        "instanceIds": [
+          "left",
+          "right"
+        ]
+      }
+    ],
+    "stamp": {
+      "workspaceId": "main",
+      "graphRevision": 1,
+      "contextRevision": 7
+    }
+  },
+  {
+    "outcome": "resolved",
+    "intent": {
+      "type": "invoke",
+      "targetId": "demo.recipes.delete",
+      "moduleId": "demo.recipes",
+      "kind": "action",
+      "params": {
+        "recipe": {
+          "type": "entity",
+          "value": "r1"
+        }
+      }
+    },
+    "confirmation": "required",
+    "tier": "chosen",
+    "stamp": {
+      "workspaceId": "main",
+      "graphRevision": 1,
+      "contextRevision": 7
+    }
   }
 ]

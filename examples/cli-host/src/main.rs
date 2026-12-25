@@ -7,7 +7,7 @@
 use std::error::Error;
 use std::io::{BufRead, Write};
 
-use qore_core::{Confirmation, ContextSnapshot, Graph, Item, Locale, Resolution};
+use qore_core::{Choice, Confirmation, ContextSnapshot, Graph, Item, Locale, Resolution};
 
 fn demo() -> Result<(Graph, ContextSnapshot), Box<dyn Error>> {
     // The shared contract fixture doubles as the demo app.
@@ -28,8 +28,34 @@ fn demo() -> Result<(Graph, ContextSnapshot), Box<dyn Error>> {
     Ok((graph, context))
 }
 
-fn handle(graph: &Graph, context: &ContextSnapshot, text: &str) -> Result<(), Box<dyn Error>> {
-    let resolution = graph.resolve(text, context);
+/// The number of a candidate answers the previous clarification.
+fn resolve(
+    graph: &Graph,
+    context: &ContextSnapshot,
+    text: &str,
+    before: Option<&Resolution>,
+) -> Result<Resolution, Box<dyn Error>> {
+    if let Some(asked @ Resolution::Clarify { candidates, .. }) = before
+        && let Ok(number) = text.parse::<usize>()
+        && let Some(candidate) = candidates.get(number.wrapping_sub(1))
+    {
+        let choice = Choice {
+            target_id: candidate.target_id.clone(),
+            params: std::collections::BTreeMap::new(),
+            instance_id: None,
+        };
+        return Ok(graph.choose(asked, &choice, context)?);
+    }
+    Ok(graph.resolve(text, context))
+}
+
+fn handle(
+    graph: &Graph,
+    context: &ContextSnapshot,
+    text: &str,
+    before: Option<&Resolution>,
+) -> Result<Resolution, Box<dyn Error>> {
+    let resolution = resolve(graph, context, text, before)?;
     println!("{}", serde_json::to_string_pretty(&resolution)?);
     if let Resolution::Resolved { confirmation, .. } = &resolution {
         let intent = graph.check_fresh(&resolution, context)?;
@@ -38,7 +64,7 @@ fn handle(graph: &Graph, context: &ContextSnapshot, text: &str) -> Result<(), Bo
             Confirmation::None => println!("host: would run {intent:?}"),
         }
     }
-    Ok(())
+    Ok(resolution)
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -51,9 +77,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         arguments.remove(0);
     }
     if !arguments.is_empty() {
-        return handle(&graph, &context, &arguments.join(" "));
+        handle(&graph, &context, &arguments.join(" "), None)?;
+        return Ok(());
     }
-    println!("Type a command; `tr` or `en` switches language; Ctrl-D or Ctrl-Z quits.");
+    println!(
+        "Type a command, or the number of a candidate; `tr` or `en` switches language; Ctrl-D or Ctrl-Z quits."
+    );
+    let mut before = None;
     let mut lines = std::io::stdin().lock().lines();
     loop {
         print!("> ");
@@ -64,7 +94,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         match line?.trim() {
             "tr" => context.locale = Locale::Tr,
             "en" => context.locale = Locale::En,
-            text => handle(&graph, &context, text)?,
+            text => match handle(&graph, &context, text, before.as_ref()) {
+                Ok(resolution) => before = Some(resolution),
+                Err(error) => println!("host: {error}"),
+            },
         }
     }
 }

@@ -9,7 +9,8 @@ text -> normalize -> negation -> navigation -> exact phrase -> fuzzy -> partial 
 
 | Module | Contents |
 |---|---|
-| `graph` | Definitions registered atomically per module, mounted component instances, revision, word index |
+| `graph` | Definitions registered and updated atomically per module, mounted component instances, revision, word index |
+| `choose` | Turns the user's answer to a clarification into a checked intent |
 | `context` | The immutable snapshot the host passes with each command |
 | `normalize` | NFC, locale case folding, tokens, Turkish noun suffixes, edit distance |
 | `grammar` | Negation, navigation, filler and polite forms, typed values |

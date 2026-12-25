@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: SemVer.
 ### Added
 - Engineering governance.
 - `qore-core`: module graph, context snapshot, Turkish and English resolver with deterministic negation, typed parameters, risk and permission rules, freshness check and optional embedding suggestions.
+- `Graph::choose` answers a clarification, and `Graph::update` replaces a module or changes nothing.
 - Version 1 JSON Schemas, TypeScript types and fixtures in `packages/contracts`.
 - Independent `cli-host` example, synthetic command corpus, evaluation runner and latency benchmark.
 

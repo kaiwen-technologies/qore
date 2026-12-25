@@ -39,7 +39,12 @@ pub enum NavigationCommand {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type", content = "value", rename_all = "lowercase")]
+#[serde(
+    tag = "type",
+    content = "value",
+    rename_all = "lowercase",
+    deny_unknown_fields
+)]
 pub enum ParamValue {
     Number(f64),
     Date(String),
@@ -81,6 +86,8 @@ pub enum Confirmation {
 pub enum MatchTier {
     Exact,
     Fuzzy,
+    /// Picked by the user from a clarification.
+    Chosen,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -99,13 +106,19 @@ pub enum ClarifyReason {
     Uncertain,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Candidate {
     pub target_id: String,
     pub requires_confirmation: bool,
+    /// What the command already said.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub params: BTreeMap<String, ParamValue>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub missing_params: Vec<String>,
+    /// Mounted instances to pick from, if there is more than one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub instance_ids: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -495,12 +508,12 @@ impl Graph {
             .collect()
     }
 
-    fn permitted(entry: &Entry, context: &ContextSnapshot) -> bool {
+    pub(crate) fn permitted(entry: &Entry, context: &ContextSnapshot) -> bool {
         Self::missing_permissions(entry, context).is_empty()
     }
 
     /// Components exist for commands only while mounted.
-    fn present(&self, entry: &Entry) -> bool {
+    pub(crate) fn present(&self, entry: &Entry) -> bool {
         self.available(entry)
             && (entry.definition.kind != Kind::Component
                 || self.instances.values().any(|d| **d == *entry.definition.id))
@@ -701,11 +714,55 @@ impl Graph {
         found
     }
 
-    fn candidate(entry: &Entry, missing: Vec<String>) -> Candidate {
+    pub(crate) fn mounted(&self, entry: &Entry) -> Vec<&String> {
+        self.instances
+            .iter()
+            .filter(|(_, d)| ***d == *entry.definition.id)
+            .map(|(id, _)| id)
+            .collect()
+    }
+
+    fn candidate(&self, entry: &Entry, params: BTreeMap<String, ParamValue>) -> Candidate {
+        let specs = entry.definition.params.iter();
+        let mounted = self.mounted(entry);
         Candidate {
             target_id: entry.definition.id.clone(),
             requires_confirmation: entry.definition.is_risky(),
-            missing_params: missing,
+            missing_params: specs
+                .filter(|spec| spec.required && !params.contains_key(&spec.name))
+                .map(|spec| spec.name.clone())
+                .collect(),
+            params,
+            instance_ids: match mounted.len() {
+                0 | 1 => Vec::new(),
+                _ => mounted.into_iter().cloned().collect(),
+            },
+        }
+    }
+
+    pub(crate) fn resolved(
+        entry: &Entry,
+        params: BTreeMap<String, ParamValue>,
+        instance_id: Option<String>,
+        tier: MatchTier,
+        stamp: Stamp,
+    ) -> Resolution {
+        let definition = &entry.definition;
+        Resolution::Resolved {
+            intent: Intent::Invoke {
+                target_id: definition.id.clone(),
+                module_id: entry.module_id.to_string(),
+                kind: definition.kind,
+                params,
+                instance_id,
+            },
+            confirmation: if definition.is_risky() {
+                Confirmation::Required
+            } else {
+                Confirmation::None
+            },
+            tier,
+            stamp,
         }
     }
 
@@ -735,7 +792,7 @@ impl Graph {
                     stamp,
                 },
                 // Do not confirm that a target exists to someone guessing at it.
-                MatchTier::Fuzzy => Resolution::NoMatch {
+                MatchTier::Fuzzy | MatchTier::Chosen => Resolution::NoMatch {
                     reason: NoMatchReason::Unrecognised,
                     stamp,
                 },
@@ -746,7 +803,14 @@ impl Graph {
             candidates: hits
                 .iter()
                 .take(MAX_CANDIDATES)
-                .map(|h| Self::candidate(h.entry, h.missing.clone()))
+                .map(|h| {
+                    let mut params = h.params.clone();
+                    // "delete notes" does not say that the selected note is meant.
+                    if h.plural {
+                        params.retain(|_, value| !matches!(value, ParamValue::Entity(_)));
+                    }
+                    self.candidate(h.entry, params)
+                })
                 .collect(),
             stamp,
         };
@@ -765,12 +829,7 @@ impl Graph {
         }
         let mut instance_id = None;
         if definition.kind == Kind::Component {
-            let mounted: Vec<&String> = self
-                .instances
-                .iter()
-                .filter(|(_, d)| ***d == *definition.id)
-                .map(|(id, _)| id)
-                .collect();
+            let mounted = self.mounted(hit.entry);
             let focused = mounted.iter().find(|id| context.focus.as_ref() == Some(id));
             match (focused, mounted.as_slice()) {
                 (Some(id), _) => instance_id = Some((*id).clone()),
@@ -778,42 +837,33 @@ impl Graph {
                 _ => return clarify(ClarifyReason::Ambiguous, &permitted, stamp),
             }
         }
-        Resolution::Resolved {
-            intent: Intent::Invoke {
-                target_id: definition.id.clone(),
-                module_id: hit.entry.module_id.to_string(),
-                kind: definition.kind,
-                params: hit.params.clone(),
-                instance_id,
-            },
-            confirmation: if definition.is_risky() {
-                Confirmation::Required
-            } else {
-                Confirmation::None
-            },
-            tier,
-            stamp,
-        }
+        Self::resolved(hit.entry, hit.params.clone(), instance_id, tier, stamp)
     }
 
     /// A question may open a page but does not run an action.
-    fn asked(resolution: Resolution, question: bool) -> Resolution {
+    fn asked(&self, resolution: Resolution, question: bool) -> Resolution {
         match resolution {
             Resolution::Resolved {
-                intent: Intent::Invoke {
-                    target_id, kind, ..
-                },
-                confirmation,
+                intent:
+                    Intent::Invoke {
+                        target_id,
+                        kind,
+                        params,
+                        ..
+                    },
                 stamp,
                 ..
-            } if question && kind != Kind::Route => Resolution::Clarify {
-                reason: ClarifyReason::Uncertain,
-                candidates: vec![Candidate {
-                    target_id,
-                    requires_confirmation: confirmation == Confirmation::Required,
-                    missing_params: Vec::new(),
-                }],
-                stamp,
+            } if question && kind != Kind::Route => match self.entries.get(target_id.as_str()) {
+                Some(entry) => Resolution::Clarify {
+                    reason: ClarifyReason::Uncertain,
+                    candidates: vec![self.candidate(entry, params)],
+                    stamp,
+                },
+                // It has just been resolved from there.
+                None => Resolution::NoMatch {
+                    reason: NoMatchReason::Unrecognised,
+                    stamp,
+                },
             },
             other => other,
         }
@@ -881,7 +931,7 @@ impl Graph {
         let command = command(words);
         let exact = self.full_hits(&command, false);
         if !exact.is_empty() {
-            return Self::asked(self.settle(exact, MatchTier::Exact, context), question);
+            return self.asked(self.settle(exact, MatchTier::Exact, context), question);
         }
         let fuzzy = self.full_hits(&command, true);
         // Never offer the action of a negation that nothing else explains.
@@ -892,7 +942,7 @@ impl Graph {
             return no_match(NoMatchReason::MultiStep);
         }
         if !fuzzy.is_empty() {
-            return Self::asked(self.settle(fuzzy, MatchTier::Fuzzy, context), question);
+            return self.asked(self.settle(fuzzy, MatchTier::Fuzzy, context), question);
         }
         let partial = self.partial_hits(&command);
         if partial.is_empty() {
@@ -903,7 +953,7 @@ impl Graph {
             candidates: partial
                 .into_iter()
                 .take(MAX_CANDIDATES)
-                .map(|e| Self::candidate(e, Vec::new()))
+                .map(|e| self.candidate(e, BTreeMap::new()))
                 .collect(),
             stamp: self.stamp(context),
         }
@@ -1001,10 +1051,27 @@ impl Graph {
             candidates: scored
                 .into_iter()
                 .take(MAX_CANDIDATES)
-                .map(|(_, e)| Self::candidate(e, Vec::new()))
+                .map(|(_, e)| self.candidate(e, BTreeMap::new()))
                 .collect(),
             stamp: self.stamp(context),
         }
+    }
+
+    pub(crate) fn check_stamp(
+        &self,
+        stamp: &Stamp,
+        context: &ContextSnapshot,
+    ) -> Result<(), Stale> {
+        if stamp.workspace_id != context.workspace_id {
+            return Err(Stale::Workspace);
+        }
+        if stamp.graph_revision != self.revision() {
+            return Err(Stale::Graph);
+        }
+        if stamp.context_revision != context.revision {
+            return Err(Stale::Context);
+        }
+        Ok(())
     }
 
     /// Returns the intent only if it still applies. Hosts call this right
@@ -1017,15 +1084,7 @@ impl Graph {
         let Resolution::Resolved { intent, stamp, .. } = resolution else {
             return Err(Stale::NotResolved);
         };
-        if stamp.workspace_id != context.workspace_id {
-            return Err(Stale::Workspace);
-        }
-        if stamp.graph_revision != self.revision() {
-            return Err(Stale::Graph);
-        }
-        if stamp.context_revision != context.revision {
-            return Err(Stale::Context);
-        }
+        self.check_stamp(stamp, context)?;
         if let Intent::Invoke { target_id, .. } = intent {
             // Catches a host that changed permissions without a new revision.
             let entry = self.entries.get(target_id.as_str()).ok_or(Stale::Graph)?;
