@@ -125,6 +125,7 @@ pub struct Instance {
 pub enum RegisterError {
     UnsupportedSchema(u32),
     ModuleExists(String),
+    UnknownModule(String),
     Invalid { id: String, reason: &'static str },
     DuplicateId(String),
     UnknownDefinition(String),
@@ -136,6 +137,7 @@ impl fmt::Display for RegisterError {
         match self {
             Self::UnsupportedSchema(v) => write!(f, "unsupported schema version {v}"),
             Self::ModuleExists(id) => write!(f, "module {id} is already registered"),
+            Self::UnknownModule(id) => write!(f, "module {id} is not registered"),
             Self::Invalid { id, reason } => write!(f, "{id}: {reason}"),
             Self::DuplicateId(id) => write!(f, "duplicate definition ID {id}"),
             Self::UnknownDefinition(id) => write!(f, "no mountable component {id}"),
@@ -408,22 +410,52 @@ impl Graph {
                 .is_some_and(|m| m.enabled)
     }
 
-    /// Registers a module completely or not at all. To update a module,
-    /// remove it first. Returns the new revision.
+    /// Registers a module completely or not at all. Returns the new revision.
     pub fn register(&mut self, registration: ModuleRegistration) -> Result<u64, RegisterError> {
-        validate(&registration)?;
-        let module_id: Arc<str> = registration.module_id.as_str().into();
-        if self.modules.contains_key(&module_id) {
+        if self.modules.contains_key(registration.module_id.as_str()) {
             return Err(RegisterError::ModuleExists(registration.module_id));
         }
+        self.check(&registration)?;
+        Ok(self.insert(registration))
+    }
+
+    /// Replaces a registered module, or changes nothing. It stays disabled if
+    /// it was, and components that still exist stay mounted.
+    pub fn update(&mut self, registration: ModuleRegistration) -> Result<u64, RegisterError> {
+        let Some(module) = self.modules.get(registration.module_id.as_str()) else {
+            return Err(RegisterError::UnknownModule(registration.module_id));
+        };
+        let enabled = module.enabled;
+        self.check(&registration)?;
+        let module_id = registration.module_id.clone();
+        let mounted = self.instances.clone();
+        self.remove_module(&module_id);
+        let revision = self.insert(registration);
+        if let Some(module) = self.modules.get_mut(module_id.as_str()) {
+            module.enabled = enabled;
+        }
+        self.instances = mounted;
+        self.instances.retain(|_, definition| {
+            (self.entries.get(definition))
+                .is_some_and(|entry| entry.definition.kind == Kind::Component)
+        });
+        Ok(revision)
+    }
+
+    fn check(&self, registration: &ModuleRegistration) -> Result<(), RegisterError> {
+        validate(registration)?;
         // Prefix ownership is not enough: module `a.b` could claim `a.b.c.d` of module `a.b.c`.
-        if let Some(taken) = registration
-            .definitions
-            .iter()
-            .find(|d| self.entries.contains_key(d.id.as_str()))
-        {
+        if let Some(taken) = registration.definitions.iter().find(|d| {
+            (self.entries.get(d.id.as_str()))
+                .is_some_and(|entry| *entry.module_id != *registration.module_id)
+        }) {
             return Err(RegisterError::DuplicateId(taken.id.clone()));
         }
+        Ok(())
+    }
+
+    fn insert(&mut self, registration: ModuleRegistration) -> u64 {
+        let module_id: Arc<str> = registration.module_id.as_str().into();
         let mut ids = Vec::with_capacity(registration.definitions.len());
         for definition in registration.definitions {
             let id: Arc<str> = definition.id.as_str().into();
@@ -453,7 +485,7 @@ impl Graph {
         };
         self.modules.insert(module_id, module);
         self.revision += 1;
-        Ok(self.revision)
+        self.revision
     }
 
     /// Removes a module, its definitions, index entries and instances.

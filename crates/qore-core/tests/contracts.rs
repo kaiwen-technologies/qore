@@ -7,7 +7,7 @@ mod corpus;
 
 use std::path::Path;
 
-use qore_core::{ContextSnapshot, Graph, ModuleRegistration, Resolution};
+use qore_core::{Choice, ContextSnapshot, Graph, ModuleRegistration, Resolution};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 
@@ -64,6 +64,15 @@ fn registration_contract() {
 #[test]
 fn context_contract() {
     check::<ContextSnapshot>("context");
+}
+
+#[test]
+fn choice_contract() {
+    check::<Choice>("choice");
+    for value in fixtures("choice.invalid") {
+        let typed = serde_json::from_value::<Choice>(value.clone());
+        assert!(typed.is_err(), "serde accepts {value}");
+    }
 }
 
 #[test]

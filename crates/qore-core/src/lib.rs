@@ -18,12 +18,14 @@
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 
+mod choose;
 mod context;
 mod grammar;
 mod graph;
 mod normalize;
 mod resolve;
 
+pub use choose::{Choice, ChoiceError};
 pub use context::{ContextSnapshot, Item, ItemRef};
 pub use graph::{
     Definition, EnumValue, Graph, Instance, Kind, ModuleRegistration, ParamSpec, ParamType,

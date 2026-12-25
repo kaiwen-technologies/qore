@@ -75,7 +75,16 @@ export type Intent =
 export interface Candidate {
   targetId: string;
   requiresConfirmation: boolean;
+  params?: Record<string, ParamValue>;
   missingParams?: string[];
+  instanceIds?: string[];
+}
+
+/** What the user picked from a clarification. */
+export interface Choice {
+  targetId: string;
+  params?: Record<string, ParamValue>;
+  instanceId?: string;
 }
 
 export type Resolution = { stamp: Stamp } & (
@@ -83,7 +92,7 @@ export type Resolution = { stamp: Stamp } & (
       outcome: "resolved";
       intent: Intent;
       confirmation: "none" | "required";
-      tier: "exact" | "fuzzy";
+      tier: "exact" | "fuzzy" | "chosen";
     }
   | {
       outcome: "clarify";

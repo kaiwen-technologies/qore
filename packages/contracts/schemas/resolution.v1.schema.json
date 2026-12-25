@@ -29,7 +29,8 @@
         "tier": {
           "enum": [
             "exact",
-            "fuzzy"
+            "fuzzy",
+            "chosen"
           ]
         },
         "stamp": {
@@ -81,6 +82,16 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "params": {
+                "$ref": "#/$defs/params"
+              },
+              "instanceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2
               }
             }
           },
@@ -222,91 +233,7 @@
               ]
             },
             "params": {
-              "type": "object",
-              "additionalProperties": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "type",
-                      "value"
-                    ],
-                    "properties": {
-                      "type": {
-                        "const": "number"
-                      },
-                      "value": {
-                        "type": "number"
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "type",
-                      "value"
-                    ],
-                    "properties": {
-                      "type": {
-                        "const": "date"
-                      },
-                      "value": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "type",
-                      "value"
-                    ],
-                    "properties": {
-                      "type": {
-                        "const": "enum"
-                      },
-                      "value": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "type",
-                      "value"
-                    ],
-                    "properties": {
-                      "type": {
-                        "const": "bool"
-                      },
-                      "value": {
-                        "type": "boolean"
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "type",
-                      "value"
-                    ],
-                    "properties": {
-                      "type": {
-                        "const": "entity"
-                      },
-                      "value": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                ]
-              }
+              "$ref": "#/$defs/params"
             },
             "instanceId": {
               "type": "string"
@@ -314,6 +241,93 @@
           }
         }
       ]
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "const": "number"
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "const": "date"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "const": "enum"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "const": "bool"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "value"
+            ],
+            "properties": {
+              "type": {
+                "const": "entity"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
     }
   }
 }
