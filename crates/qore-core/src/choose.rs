@@ -22,7 +22,9 @@ pub struct Choice {
     pub instance_id: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Serialized as `{"code": "missing", "detail": ["minutes"]}`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "code", content = "detail", rename_all = "camelCase")]
 pub enum ChoiceError {
     /// The clarification is out of date; the command has to be resolved again.
     Stale(Stale),

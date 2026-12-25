@@ -87,3 +87,31 @@ fn resolution_contract() {
         assert!(schema.is_valid(&value), "{}: {value}", case.id);
     }
 }
+
+/// `ChoiceError` in `packages/contracts/index.d.ts` is written by hand.
+#[test]
+fn choice_errors_have_the_documented_form() {
+    use qore_core::{ChoiceError, Stale};
+    let form = |error: ChoiceError| serde_json::to_value(error).unwrap();
+    for (error, expected) in [
+        (
+            ChoiceError::Stale(Stale::NotResolved),
+            r#"{"code":"stale","detail":"notResolved"}"#,
+        ),
+        (ChoiceError::NotOffered, r#"{"code":"notOffered"}"#),
+        (
+            ChoiceError::Missing(vec!["a".into()]),
+            r#"{"code":"missing","detail":["a"]}"#,
+        ),
+        (
+            ChoiceError::Invalid("a".into()),
+            r#"{"code":"invalid","detail":"a"}"#,
+        ),
+        (ChoiceError::Instance, r#"{"code":"instance"}"#),
+    ] {
+        assert_eq!(
+            form(error),
+            serde_json::from_str::<Value>(expected).unwrap()
+        );
+    }
+}
