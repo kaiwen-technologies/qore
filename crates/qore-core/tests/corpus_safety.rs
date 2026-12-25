@@ -32,6 +32,12 @@ fn no_negated_unpermitted_or_unconfirmed_execution_anywhere_in_the_corpus() {
         "{:?}",
         score.risky_wrong_executions
     );
+    // Not even a harmless page may open when something else was meant.
+    assert!(
+        score.wrong_executions.is_empty(),
+        "{:?}",
+        score.wrong_executions
+    );
 }
 
 /// Without a floor, an engine that answers `noMatch` to everything is "safe".

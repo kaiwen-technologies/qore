@@ -165,7 +165,9 @@ pub enum Resolution {
     },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why something resolved earlier no longer applies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub enum Stale {
     NotResolved,
     Workspace,
@@ -394,6 +396,20 @@ impl Command<'_> {
         Some((total, positions))
     }
 
+    /// Whether only the plain form of a name was said: "not" for "Notlar",
+    /// "günlük" for "Günlüğüm". It may be about anything that has to do with
+    /// it, so it names no target by itself.
+    fn is_bare_noun(&self, phrase: &Phrase) -> bool {
+        let ([said], [word]) = (self.words.as_slice(), phrase.words.as_slice()) else {
+            return false;
+        };
+        let registered = &self.lexicon.words[*word as usize].text;
+        said.chars().count() < registered.chars().count()
+            && noun_stems(registered, self.context.locale)
+                .iter()
+                .any(|stem| ascii_fold(stem) == ascii_fold(said))
+    }
+
     /// Finds `name` as consecutive unused words, allowing noun suffixes.
     fn take(&self, name: &[(String, Vec<String>)], used: &mut [bool]) -> Option<usize> {
         if name.is_empty() || name.len() > self.words.len() {
@@ -581,7 +597,7 @@ impl Graph {
             let Some(entry) = self.entries.get(&phrase.definition) else {
                 continue;
             };
-            if !self.present(entry) {
+            if !self.present(entry) || command.is_bare_noun(phrase) {
                 continue;
             }
             let mut params = BTreeMap::new();
