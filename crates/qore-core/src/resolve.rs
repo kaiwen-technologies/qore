@@ -400,12 +400,14 @@ impl Command<'_> {
     /// "günlük" for "Günlüğüm". It may be about anything that has to do with
     /// it, so it names no target by itself.
     fn is_bare_noun(&self, phrase: &Phrase) -> bool {
-        let ([said], [word]) = (self.words.as_slice(), phrase.words.as_slice()) else {
+        let locale = self.context.locale;
+        let mut said = (self.words.iter()).filter(|word| !grammar::is_filler(word, locale));
+        let (Some(said), None, [word]) = (said.next(), said.next(), phrase.words.as_slice()) else {
             return false;
         };
         let registered = &self.lexicon.words[*word as usize].text;
         said.chars().count() < registered.chars().count()
-            && noun_stems(registered, self.context.locale)
+            && noun_stems(registered, locale)
                 .iter()
                 .any(|stem| ascii_fold(stem) == ascii_fold(said))
     }

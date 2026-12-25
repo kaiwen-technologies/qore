@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { ContextStore, defineModule, Host, type Intent, type Outcome } from "../src/index.ts";
+import {
+  type Choice,
+  type Clarification,
+  ContextStore,
+  defineModule,
+  Host,
+  type Intent,
+  type Outcome,
+} from "../src/index.ts";
 import { start } from "./engine.ts";
 
 const label = (en: string) => ({ labels: { en } });
@@ -96,10 +104,10 @@ async function setup(t: TestContext) {
   return { answers, context, engine, host, ran, recipes };
 }
 
-const offered = (outcome: Outcome) => {
-  assert.equal(outcome.outcome, "clarify", JSON.stringify(outcome));
-  return outcome.outcome === "clarify" ? outcome.candidates.map((c) => c.targetId) : [];
-};
+function question(outcome: Outcome): Clarification {
+  if (outcome.outcome !== "clarify") throw new Error(`no question: ${JSON.stringify(outcome)}`);
+  return outcome;
+}
 
 test("commands reach their handlers with typed values", async (t) => {
   const { host, ran, answers } = await setup(t);
@@ -125,17 +133,18 @@ test("a risky command runs only after a yes, also when it was picked", async (t)
   answer = "yes";
   assert.equal((await host.command("delete recipe lentil soup")).outcome, "declined");
 
-  assert.deepEqual(offered(await host.command("delete recipe")), ["demo.recipes.delete"]);
+  const first = question(await host.command("delete recipe"));
+  assert.deepEqual(first.candidates.map((c) => c.targetId), ["demo.recipes.delete"]);
   const choice = {
     targetId: "demo.recipes.delete",
     params: { recipe: { type: "entity", value: "r2" } },
   } as const;
-  assert.equal((await host.choose(choice)).outcome, "declined");
+  assert.equal((await host.choose(first, choice)).outcome, "declined");
   assert.deepEqual([asked.length, ran], [3, []]);
 
   answer = true;
-  offered(await host.command("delete recipe"));
-  assert.equal((await host.choose(choice)).outcome, "done");
+  const second = question(await host.command("delete recipe"));
+  assert.equal((await host.choose(second, choice)).outcome, "done");
   assert.deepEqual(ran, [{ deleted: "r2" }]);
 });
 
@@ -152,12 +161,11 @@ test("the host's own rules come on top", async (t) => {
 test("a wrong answer leaves the question open, a late one closes it", async (t) => {
   const { host, ran, context } = await setup(t);
   const targetId = "demo.recipes.timer";
-  const refused = async (choice: Parameters<Host["choose"]>[0]) => {
-    const outcome = await host.choose(choice);
+  let asked = question(await host.command("start timer"));
+  const refused = async (choice: Choice) => {
+    const outcome = await host.choose(asked, choice);
     return outcome.outcome === "refused" ? outcome.error : outcome;
   };
-  assert.deepEqual(await refused({ targetId }), { code: "notOffered" });
-  offered(await host.command("start timer"));
   assert.deepEqual(await refused({ targetId }), { code: "missing", detail: ["minutes"] });
   assert.deepEqual(await refused({ targetId: "demo.recipes.list" }), { code: "notOffered" });
   assert.deepEqual(
@@ -165,12 +173,12 @@ test("a wrong answer leaves the question open, a late one closes it", async (t) 
     { code: "invalid", detail: "minutes" },
   );
   const good = { targetId, params: { minutes: { type: "number", value: 5 } } } as const;
-  assert.equal((await host.choose(good)).outcome, "done");
+  assert.equal((await host.choose(asked, good)).outcome, "done");
   assert.deepEqual(await refused(good), { code: "notOffered" }, "an answer counts once");
 
-  offered(await host.command("start timer"));
+  asked = question(await host.command("start timer"));
   context.update({ route: "demo.recipes.list" });
-  assert.deepEqual(await host.choose(good), { outcome: "stale", reason: "context" });
+  assert.deepEqual(await host.choose(asked, good), { outcome: "stale", reason: "context" });
   assert.deepEqual(await refused(good), { code: "notOffered" });
   assert.deepEqual(ran, [{ minutes: 5 }]);
 });
@@ -252,15 +260,16 @@ test("only the last question can be answered", async (t) => {
   // A question that nobody waits for any more is not kept.
   const both = await outcomes(host.command("start timer"), host.command("open recipes"));
   assert.deepEqual(both, ["superseded", "done"]);
-  assert.equal((await host.choose(answer)).outcome, "refused");
   // Neither is the one before a new command, from the moment it is given.
-  offered(await host.command("start timer"));
-  const late = await outcomes(host.command("open recipes"), host.choose(answer));
+  const old = question(await host.command("start timer"));
+  const late = await outcomes(host.command("open recipes"), host.choose(old, answer));
   assert.deepEqual(late, ["done", "refused"]);
+  // A late click on an old question does not answer a new one that offers the same.
+  const next = question(await host.command("start timer"));
+  assert.equal((await host.choose(old, answer)).outcome, "refused");
   // Nor does a wrong answer count after a new command.
-  offered(await host.command("start timer"));
   const wrong = await outcomes(
-    host.choose({ targetId: answer.targetId }),
+    host.choose(next, { targetId: answer.targetId }),
     host.command("open recipes"),
   );
   assert.deepEqual(wrong, ["superseded", "done"]);
@@ -283,6 +292,23 @@ test("changes under way come first", async (t) => {
   assert.deepEqual(ran, []);
 });
 
+test("a change asked for while another is awaited counts too", async (t) => {
+  const { host, ran, answers, engine } = await setup(t);
+  answers.authorize = () => {
+    // Refused by the engine, so its graph stays the same.
+    void host.unmount("nothing").catch(() => undefined);
+    engine.before = async (method) => {
+      if (method !== "unmount") return;
+      engine.before = () => undefined;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      void host.setEnabled("demo.recipes", false);
+    };
+    return true;
+  };
+  assert.deepEqual(await host.command("open recipes"), { outcome: "stale", reason: "graph" });
+  assert.deepEqual(ran, []);
+});
+
 test("components need an instance", async (t) => {
   const { host, ran } = await setup(t);
   const [definitionId, command] = ["demo.recipes.sorting", "reverse sorting"];
@@ -290,8 +316,9 @@ test("components need an instance", async (t) => {
   await host.mount({ instanceId: "left", definitionId });
   assert.equal((await host.command(command)).outcome, "done");
   await host.mount({ instanceId: "right", definitionId });
-  offered(await host.command(command));
-  assert.equal((await host.choose({ targetId: definitionId, instanceId: "right" })).outcome, "done");
+  const which = question(await host.command(command));
+  const right = { targetId: definitionId, instanceId: "right" };
+  assert.equal((await host.choose(which, right)).outcome, "done");
   await host.unmount("left");
   assert.equal((await host.command(command)).outcome, "done");
   assert.deepEqual(ran, [{ sorted: "left" }, { sorted: "right" }, { sorted: "right" }]);

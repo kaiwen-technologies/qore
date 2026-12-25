@@ -38,7 +38,11 @@ export interface HostOptions {
   context: ContextStore;
   /** Asks the user. Only `true` is a yes. */
   confirm(intent: Intent): Promise<boolean>;
-  /** The host's own rules, whatever the engine says. Only `true` is a yes. */
+  /**
+   * The host's own rules, whatever the engine says. Only `true` is a yes. What
+   * they depend on belongs into the context: a change of that is noticed even
+   * after this has answered, any other is not.
+   */
   authorize(intent: Intent): boolean | Promise<boolean>;
   navigate(command: "back" | "forward" | "home" | "parent"): unknown;
 }
@@ -46,8 +50,8 @@ export interface HostOptions {
 export type Outcome =
   /** It ran. If its handler fails, `command` or `choose` rejects with that error. */
   | { outcome: "done"; intent: Intent }
-  /** Answer with `choose`. */
-  | Extract<Resolution, { outcome: "clarify" }>
+  /** Pass it to `choose` with the answer. */
+  | Clarification
   | Extract<Resolution, { outcome: "denied" | "noMatch" }>
   /** The user did not confirm. */
   | { outcome: "declined"; intent: Intent }
@@ -60,7 +64,7 @@ export type Outcome =
   /** The choice does not fit the question, which stays open. */
   | { outcome: "refused"; error: ChoiceError };
 
-type Clarification = Extract<Resolution, { outcome: "clarify" }>;
+export type Clarification = Extract<Resolution, { outcome: "clarify" }>;
 
 /** Takes a command from text to its handler, or says why it did not run. */
 export class Host {
@@ -126,10 +130,12 @@ export class Host {
     return this.#run(await engine.resolve(text, context.snapshot), turn);
   }
 
-  /** Answers the question that the last command ended with. */
-  async choose(choice: Choice): Promise<Outcome> {
-    const question = this.#question;
-    if (!question) return { outcome: "refused", error: { code: "notOffered" } };
+  /**
+   * Answers `question`, which a command ended with. Only the last one can be
+   * answered: a late click on an older one must not count for it.
+   */
+  async choose(question: Clarification, choice: Choice): Promise<Outcome> {
+    if (question !== this.#question) return { outcome: "refused", error: { code: "notOffered" } };
     const turn = ++this.#turn;
     await this.#settled;
     const { engine, context } = this.#options;
@@ -159,9 +165,11 @@ export class Host {
     if ((await authorize(intent)) !== true) return { outcome: "forbidden", intent };
 
     // Last, because the user may have taken a while. Nothing is awaited between
-    // this and the handler.
+    // this and the handler. Counted first: a change may be asked for while
+    // another one is awaited.
+    const changes = this.#changes;
     await this.#settled;
-    const [snapshot, changes] = [context.snapshot, this.#changes];
+    const { snapshot } = context;
     const stale = await engine.check(resolution, snapshot);
     if (turn !== this.#turn) return { outcome: "superseded" };
     if (stale !== null) return { outcome: "stale", reason: stale };

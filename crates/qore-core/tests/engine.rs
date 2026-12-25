@@ -437,8 +437,17 @@ fn the_plain_form_of_a_name_alone_asks() {
         let offered: Vec<_> = candidates.iter().map(|c| c.target_id.as_str()).collect();
         assert_eq!(offered, ["demo.notes.add", "demo.notes.list"], "{text}");
     }
-    for text in ["günlük", "gunluk"] {
-        let resolution = resolve(Locale::Tr, text);
+    for (locale, text) in [
+        (Locale::Tr, "günlük"),
+        (Locale::Tr, "gunluk"),
+        // Filler does not make it clearer.
+        (Locale::Tr, "bir not"),
+        (Locale::Tr, "bu günlük"),
+        (Locale::Tr, "lütfen not"),
+        (Locale::En, "the note"),
+        (Locale::En, "a note please"),
+    ] {
+        let resolution = resolve(locale, text);
         assert!(target(&resolution).is_none(), "{text}: {resolution:?}");
     }
     for (locale, text, expected) in [
