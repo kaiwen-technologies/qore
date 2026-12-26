@@ -1,0 +1,17 @@
+{
+  "name": "qore-packages",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-timeout=30000 \"packages/*/tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3"
+  }
+}

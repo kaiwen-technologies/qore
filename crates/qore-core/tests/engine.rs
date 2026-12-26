@@ -416,3 +416,48 @@ fn a_corrected_verb_or_a_question_asks_before_running() {
         Some("demo.shop.cart")
     );
 }
+
+/// "not" once opened the list "Notlar", although it may be about adding one.
+#[test]
+fn the_plain_form_of_a_name_alone_asks() {
+    let mut graph = Graph::new();
+    let notes = json!([
+        {"id": "demo.notes.list", "kind": "route",
+         "labels": {"en": "Notes", "tr": "Notlar"}, "aliases": {"tr": ["Günlüğüm"]}},
+        {"id": "demo.notes.search", "kind": "route", "labels": {"en": "Search", "tr": "Arama"}},
+        {"id": "demo.notes.add", "kind": "action", "labels": {"en": "Add note", "tr": "Not ekle"}}
+    ]);
+    graph.register(registration("demo.notes", notes)).unwrap();
+    let resolve = |locale, text| graph.resolve(text, &ContextSnapshot::new("w", locale));
+
+    for (locale, text) in [(Locale::Tr, "not"), (Locale::En, "note")] {
+        let Resolution::Clarify { candidates, .. } = resolve(locale, text) else {
+            panic!("{text} did not ask");
+        };
+        let offered: Vec<_> = candidates.iter().map(|c| c.target_id.as_str()).collect();
+        assert_eq!(offered, ["demo.notes.add", "demo.notes.list"], "{text}");
+    }
+    for (locale, text) in [
+        (Locale::Tr, "günlük"),
+        (Locale::Tr, "gunluk"),
+        // Filler does not make it clearer.
+        (Locale::Tr, "bir not"),
+        (Locale::Tr, "bu günlük"),
+        (Locale::Tr, "lütfen not"),
+        (Locale::En, "the note"),
+        (Locale::En, "a note please"),
+    ] {
+        let resolution = resolve(locale, text);
+        assert!(target(&resolution).is_none(), "{text}: {resolution:?}");
+    }
+    for (locale, text, expected) in [
+        (Locale::Tr, "notlar", "demo.notes.list"),
+        (Locale::Tr, "notları aç", "demo.notes.list"),
+        (Locale::Tr, "günlüğüm", "demo.notes.list"),
+        (Locale::Tr, "arama", "demo.notes.search"),
+        (Locale::Tr, "aramalar", "demo.notes.search"),
+        (Locale::En, "notes", "demo.notes.list"),
+    ] {
+        assert_eq!(target(&resolve(locale, text)), Some(expected), "{text}");
+    }
+}

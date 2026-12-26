@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/qore-core", "examples/cli-host"]
+members = ["crates/qore-core", "examples/cli-host", "examples/stdio-host"]
 
 [workspace.package]
 version = "0.1.0"

@@ -105,3 +105,17 @@ The safety test covers every split. The resolution floor (at least 75% of expect
 ```
 
 p99 is inside the targets (exact < 5 ms, fuzzy < 15 ms). Maxima in this run were under 12 ms; an earlier run of the pre-fix engine reached 82 ms under load, so maxima are not stable. Memory was not measured, and entity matching with many context items is not benchmarked.
+
+## Addendum, 2026-12-25: the four wrong executions
+
+The numbers above are those of the commit they were measured at. All four wrong executions (`not`, `görev` twice, `günlük`) were the plain form of an inflected name, said alone. That now asks, and the safety test allows no wrong execution at all.
+
+| Split | before | after |
+|---|---|---|
+| dev | 70/72 | 71/72 |
+| holdout | 95/98 | 96/98 |
+| review | 243/250 | 244/250 |
+| review2 | 158/158 | 158/158 |
+| blind | 72/87 | 73/87 |
+
+No other result changed. The rule was written **after seeing these cases**, one of them from `blind`, so none of the splits is evidence for it, and `blind` is no longer blind for this kind. Command understanding is as narrow as before.
