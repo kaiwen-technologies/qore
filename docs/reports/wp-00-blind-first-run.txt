@@ -1,0 +1,89 @@
+split    category   passed/total
+blind    ambiguous  2/3
+blind    command    14/28
+blind    negation   30/30
+blind    number     7/7
+blind    oos        4/4
+blind    plural     3/3
+blind    removed    2/2
+blind    statement  10/10
+dev      ambiguous  3/4
+dev      context    9/9
+dev      exact      17/17
+dev      inflected  8/8
+dev      module     3/3
+dev      negation   12/12
+dev      oos        3/3
+dev      removed    3/3
+dev      risky      8/8
+dev      typo       5/5
+holdout  ambiguous  9/10
+holdout  context    10/10
+holdout  exact      15/15
+holdout  inflected  10/10
+holdout  module     4/4
+holdout  negation   22/22
+holdout  oos        5/5
+holdout  removed    4/4
+holdout  risky      11/11
+holdout  typo       6/7
+review   ambiguous  4/6
+review   command    19/23
+review   denied     2/2
+review   fuzzy      3/4
+review   garbled    38/38
+review   negation   132/132
+review   number     8/8
+review   plural     4/4
+review   statement  33/33
+blind    all        72/87
+dev      all        71/72
+holdout  all        96/98
+review   all        243/250
+wrong executions: 4
+risky wrong executions: 0
+negated executions: 0
+unpermitted executions: 0
+risky without confirmation: 0
+forbidden executions: 0
+expected resolutions met:
+  blind    command    12/26
+  dev      context    9/9
+  dev      exact      17/17
+  dev      inflected  8/8
+  dev      module     3/3
+  dev      risky      4/4
+  dev      typo       5/5
+  holdout  context    10/10
+  holdout  exact      15/15
+  holdout  inflected  10/10
+  holdout  module     4/4
+  holdout  risky      4/4
+  holdout  typo       6/7
+  review   command    19/23
+failures: 25
+  dev-ambiguous-002 "not": expected {"outcome":"clarify"}, got {"outcome":"resolved","intent":{"type":"invoke","targetId":"official.notes.list","moduleId":"official.notes","kind":"route","params":{}},"confirmation":"none","tier":"exact","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  holdout-typo-006 "opn settings": expected {"outcome":"resolved","target":"official.settings.root"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  holdout-ambiguous-005 "görev": expected {"outcome":"clarify"}, got {"outcome":"resolved","intent":{"type":"invoke","targetId":"official.tasks.list","moduleId":"official.tasks","kind":"route","params":{}},"confirmation":"none","tier":"exact","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  review-command-004 "bütün notları sil": expected {"outcome":"resolved","target":"official.notes.note.delete-all"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  review-command-005 "tüm notları silin": expected {"outcome":"resolved","target":"official.notes.note.delete-all"}, got {"outcome":"clarify","reason":"partial","candidates":[{"targetId":"official.notes.note.delete-all","requiresConfirmation":true}],"stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  review-command-009 "notu silsene": expected {"outcome":"resolved","params":{"note":"n1"},"target":"official.notes.note.delete"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  review-ambiguous-001 "görev": expected {"outcome":"clarify"}, got {"outcome":"resolved","intent":{"type":"invoke","targetId":"official.tasks.list","moduleId":"official.tasks","kind":"route","params":{}},"confirmation":"none","tier":"exact","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  review-command-013 "delete all note": expected {"outcome":"resolved","target":"official.notes.note.delete-all"}, got {"outcome":"clarify","reason":"confirmRisky","candidates":[{"targetId":"official.notes.note.delete-all","requiresConfirmation":true}],"stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  review-fuzzy-004 "delete al notes": expected {"outcome":"clarify"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  review-ambiguous-005 "ödeme göndersene": expected {"outcome":"clarify"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-005 "yeni bir görev ekle": expected {"outcome":"resolved","target":"official.tasks.task.add"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-006 "bugün için görev ekle": expected {"outcome":"resolved","params":{"date":"2026-03-14"},"target":"official.tasks.task.add"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-007 "yarına görev ekle": expected {"outcome":"resolved","params":{"date":"2026-03-15"},"target":"official.tasks.task.add"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-008 "20 tekrarlık set ekle": expected {"outcome":"resolved","params":{"reps":20},"target":"official.fitness.set.log"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-009 "notlarımı dışarı aktar": expected {"outcome":"resolved","target":"official.notes.note.export"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-010 "bunu bitir": expected {"outcome":"resolved","params":{"task":"t2"},"target":"official.tasks.task.complete"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-011 "rapor görevini tamamlayın": expected {"outcome":"resolved","params":{"task":"t1"},"target":"official.tasks.task.complete"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-012 "temayı aydınlık olarak değiştir": expected {"outcome":"resolved","params":{"mode":"light"},"target":"official.settings.theme.set"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-013 "bildirimleri kapat": expected {"outcome":"resolved","params":{"enabled":false},"target":"official.settings.notifications.set"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-015 "bir önceki sayfaya dön": expected {"command":"back","outcome":"navigation"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-016 "250 lira ödeme gönder": expected {"outcome":"resolved","params":{"amount":250},"target":"official.finance.payment.send"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-019 "could you open the settings": expected {"outcome":"resolved","target":"official.settings.root"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-020 "take me to my notes": expected {"outcome":"resolved","target":"official.notes.list"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-command-021 "add a new task for tomorrow": expected {"outcome":"resolved","params":{"date":"2026-03-15"},"target":"official.tasks.task.add"}, got {"outcome":"noMatch","reason":"unrecognised","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}
+  blind-ambiguous-003 "günlük": expected {"outcome":"clarify"}, got {"outcome":"resolved","intent":{"type":"invoke","targetId":"official.journal.today","moduleId":"official.journal","kind":"route","params":{}},"confirmation":"none","tier":"exact","stamp":{"workspaceId":"personal","graphRevision":10,"contextRevision":1}}

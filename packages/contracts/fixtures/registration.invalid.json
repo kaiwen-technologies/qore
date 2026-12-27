@@ -1,0 +1,343 @@
+[
+  {
+    "schemaVersion": 2,
+    "moduleId": "demo.recipes",
+    "names": {
+      "en": [
+        "recipes"
+      ],
+      "tr": [
+        "tarifler"
+      ]
+    },
+    "definitions": [
+      {
+        "id": "demo.recipes.list",
+        "kind": "route",
+        "labels": {
+          "en": "Recipes",
+          "tr": "Tarifler"
+        }
+      },
+      {
+        "id": "demo.recipes.timer.start",
+        "kind": "action",
+        "labels": {
+          "en": "Start timer",
+          "tr": "Zamanlayıcıyı başlat"
+        },
+        "params": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 600
+          }
+        ]
+      },
+      {
+        "id": "demo.recipes.delete",
+        "kind": "action",
+        "labels": {
+          "en": "Delete recipe",
+          "tr": "Tarifi sil"
+        },
+        "risk": "high",
+        "requiresConfirmation": true,
+        "permissions": [
+          "recipes.write"
+        ],
+        "params": [
+          {
+            "name": "recipe",
+            "type": "entity",
+            "entityKind": "recipe",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "demo.recipes.units.set",
+        "kind": "action",
+        "labels": {
+          "en": "Use units",
+          "tr": "Birimleri kullan"
+        },
+        "params": [
+          {
+            "name": "system",
+            "type": "enum",
+            "required": true,
+            "values": [
+              {
+                "value": "metric",
+                "labels": {
+                  "en": [
+                    "metric"
+                  ],
+                  "tr": [
+                    "metrik"
+                  ]
+                }
+              },
+              {
+                "value": "imperial",
+                "labels": {
+                  "en": [
+                    "imperial"
+                  ],
+                  "tr": [
+                    "emperyal"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "moduleId": "demo.recipes",
+    "names": {
+      "en": [
+        "recipes"
+      ],
+      "tr": [
+        "tarifler"
+      ]
+    },
+    "definitions": [
+      {
+        "id": "demo.recipes.list",
+        "kind": "route",
+        "labels": {
+          "en": "Recipes",
+          "tr": "Tarifler"
+        }
+      },
+      {
+        "id": "demo.recipes.timer.start",
+        "kind": "action",
+        "labels": {
+          "en": "Start timer",
+          "tr": "Zamanlayıcıyı başlat"
+        },
+        "params": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 600
+          }
+        ]
+      },
+      {
+        "id": "demo.recipes.delete",
+        "kind": "action",
+        "labels": {
+          "en": "Delete recipe",
+          "tr": "Tarifi sil"
+        },
+        "risk": "high",
+        "requiresConfirmation": true,
+        "permissions": [
+          "recipes.write"
+        ],
+        "params": [
+          {
+            "name": "recipe",
+            "type": "entity",
+            "entityKind": "recipe",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "demo.recipes.units.set",
+        "kind": "action",
+        "labels": {
+          "en": "Use units",
+          "tr": "Birimleri kullan"
+        },
+        "params": [
+          {
+            "name": "system",
+            "type": "enum",
+            "required": true,
+            "values": [
+              {
+                "value": "metric",
+                "labels": {
+                  "en": [
+                    "metric"
+                  ],
+                  "tr": [
+                    "metrik"
+                  ]
+                }
+              },
+              {
+                "value": "imperial",
+                "labels": {
+                  "en": [
+                    "imperial"
+                  ],
+                  "tr": [
+                    "emperyal"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "surprise": true
+  },
+  {
+    "schemaVersion": 1,
+    "moduleId": "Recipes",
+    "names": {
+      "en": [
+        "recipes"
+      ],
+      "tr": [
+        "tarifler"
+      ]
+    },
+    "definitions": [
+      {
+        "id": "demo.recipes.list",
+        "kind": "route",
+        "labels": {
+          "en": "Recipes",
+          "tr": "Tarifler"
+        }
+      },
+      {
+        "id": "demo.recipes.timer.start",
+        "kind": "action",
+        "labels": {
+          "en": "Start timer",
+          "tr": "Zamanlayıcıyı başlat"
+        },
+        "params": [
+          {
+            "name": "minutes",
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 600
+          }
+        ]
+      },
+      {
+        "id": "demo.recipes.delete",
+        "kind": "action",
+        "labels": {
+          "en": "Delete recipe",
+          "tr": "Tarifi sil"
+        },
+        "risk": "high",
+        "requiresConfirmation": true,
+        "permissions": [
+          "recipes.write"
+        ],
+        "params": [
+          {
+            "name": "recipe",
+            "type": "entity",
+            "entityKind": "recipe",
+            "required": true
+          }
+        ]
+      },
+      {
+        "id": "demo.recipes.units.set",
+        "kind": "action",
+        "labels": {
+          "en": "Use units",
+          "tr": "Birimleri kullan"
+        },
+        "params": [
+          {
+            "name": "system",
+            "type": "enum",
+            "required": true,
+            "values": [
+              {
+                "value": "metric",
+                "labels": {
+                  "en": [
+                    "metric"
+                  ],
+                  "tr": [
+                    "metrik"
+                  ]
+                }
+              },
+              {
+                "value": "imperial",
+                "labels": {
+                  "en": [
+                    "imperial"
+                  ],
+                  "tr": [
+                    "emperyal"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "moduleId": "demo.recipes",
+    "names": {
+      "en": [
+        "recipes"
+      ],
+      "tr": [
+        "tarifler"
+      ]
+    },
+    "definitions": [
+      {
+        "id": "demo.recipes.x",
+        "kind": "action",
+        "labels": {
+          "en": "X"
+        },
+        "risk": "high"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "moduleId": "demo.recipes",
+    "names": {
+      "en": [
+        "recipes"
+      ],
+      "tr": [
+        "tarifler"
+      ]
+    },
+    "definitions": [
+      {
+        "id": "demo.recipes.x",
+        "kind": "page",
+        "labels": {
+          "en": "X"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "params": {}
+  },
+  {
+    "targetId": "demo.recipes.delete",
+    "confirmed": true
+  },
+  {
+    "targetId": "demo.recipes.timer.start",
+    "params": {
+      "minutes": 10
+    }
+  },
+  {
+    "targetId": "demo.recipes.timer.start",
+    "params": {
+      "minutes": {
+        "type": "text",
+        "value": "10"
+      }
+    }
+  }
+]

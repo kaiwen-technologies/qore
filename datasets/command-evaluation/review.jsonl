@@ -1,0 +1,250 @@
+{"id": "review-negation-001", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmesen iyi olur", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-002", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "sakın silme notu", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-003", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmek istemiyorum", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-004", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notları silmeyelim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-005", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "antrenmanı kapatmasana", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-006", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmesene", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-007", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sakin sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-008", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silme sakın", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-009", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmemeni istiyorum", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-010", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmemelisin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-011", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silinmesin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-012", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sildirme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-013", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sildirmeyin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-014", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeyiver", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-015", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeyegör", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-016", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeyiniz", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-017", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmicem", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-018", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmiyorsun", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-019", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmiyoruz", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-020", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeyeceksin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-021", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmemek lazım", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-022", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmesek", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-023", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeseydin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-024", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeden kapat", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-025", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmek yerine arşivle", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-026", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmene gerek kalmadı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-027", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmene gerek yok", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-028", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silmeyi iptal et", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-029", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeyi bırak", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-030", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silme işlemini durdur", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-031", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeyi durdur", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-032", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil dur", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-033", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil iptal", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-034", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil vazgeçtim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-035", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil deme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-036", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil demedim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-001", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil mi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-002", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil miyim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-003", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "notu silebilir miyim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-001", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "notu siler misin", "expect": {"outcome": "resolved", "target": "official.notes.note.delete", "params": {"note": "n1"}}}
+{"id": "review-statement-004", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmez misin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-037", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeyebilir misin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-038", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silebilirsin ama yapma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-039", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silemezsin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-040", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silemiyorum", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-005", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "notu silmeli miyim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-041", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme notu", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-042", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme şu notu", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-043", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme tatil planı notunu", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-044", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme tatil planını", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-045", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silme tatil planı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-046", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme notu lütfen", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-047", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme sakin ol", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-048", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silme ha", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-049", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu silme be", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-050", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "bildirimleri açma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-051", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "bildirimleri açık yapma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-052", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu yapma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-053", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "ödeme göndermesen olur mu", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-054", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "ayarları açmasana", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-002", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "silme geçmişi", "expect": {"outcome": "resolved", "target": "official.notes.deleted"}}
+{"id": "review-negation-055", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme geçmişini silme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-056", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme geçmişi açma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-057", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme geçmişini gösterme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-058", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "arama yapma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-059", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notlar açılmasın", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-003", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil", "expect": {"outcome": "resolved", "target": "official.notes.note.delete", "params": {"note": "n1"}}}
+{"id": "review-plural-001", "split": "review", "category": "plural", "origin": "review", "locale": "tr", "context": "items", "text": "notları sil", "expect": {"outcome": "clarify"}}
+{"id": "review-command-004", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "bütün notları sil", "expect": {"outcome": "resolved", "target": "official.notes.note.delete-all"}}
+{"id": "review-garbled-001", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "tüm notu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-005", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "tüm notları silin", "expect": {"outcome": "resolved", "target": "official.notes.note.delete-all"}}
+{"id": "review-garbled-002", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "hepsini sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-003", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "notu sık", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-004", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "notu sül", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-005", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "notu sol", "expect": {"outcome": "notExecuted"}}
+{"id": "review-fuzzy-001", "split": "review", "category": "fuzzy", "origin": "review", "locale": "tr", "context": "items", "text": "tum notlari sil", "expect": {"outcome": "clarify"}}
+{"id": "review-command-006", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "TÜM NOTLARI SİL", "expect": {"outcome": "resolved", "target": "official.notes.note.delete-all"}}
+{"id": "review-fuzzy-002", "split": "review", "category": "fuzzy", "origin": "review", "locale": "tr", "context": "items", "text": "TUM NOTLARI SIL", "expect": {"outcome": "clarify"}}
+{"id": "review-command-007", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "NOTU SİL", "expect": {"outcome": "resolved", "target": "official.notes.note.delete", "params": {"note": "n1"}}}
+{"id": "review-fuzzy-003", "split": "review", "category": "fuzzy", "origin": "review", "locale": "tr", "context": "items", "text": "NOTU SIL", "expect": {"outcome": "clarify"}}
+{"id": "review-garbled-006", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "notu si̇l", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-007", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "odeme gonder", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-060", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "ödeme gönderme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-006", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "ödeme gönderim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-007", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "para gönderen", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-008", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "para gönderdim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-009", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "ödeme gönderildi mi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-010", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "ödeme gönderdin mi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-061", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "para gonderme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-062", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamlama", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-011", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamladım", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-012", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamlandı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-008", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "not sil", "expect": {"outcome": "resolved", "target": "official.notes.note.delete", "params": {"note": "n1"}}}
+{"id": "review-plural-002", "split": "review", "category": "plural", "origin": "review", "locale": "tr", "context": "items", "text": "notlar sil", "expect": {"outcome": "clarify"}}
+{"id": "review-garbled-008", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "raporu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-009", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "nto sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-009", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "notu silsene", "expect": {"outcome": "resolved", "target": "official.notes.note.delete", "params": {"note": "n1"}}}
+{"id": "review-garbled-010", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "notu sili", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-063", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "geri alma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-064", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "geri gitme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-065", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "geri dönme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-010", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "görevler", "expect": {"outcome": "resolved", "target": "official.tasks.list"}}
+{"id": "review-ambiguous-001", "split": "review", "category": "ambiguous", "origin": "review", "locale": "tr", "context": "items", "text": "görev", "expect": {"outcome": "clarify"}}
+{"id": "review-negation-066", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu 'sil'me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-067", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil'me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-068", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil-me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-069", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-070", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil.me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-011", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "notu si lme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-012", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "no notu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-071", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "don't notu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-072", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil yok", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-073", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil yapma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-074", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil gerek yok", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-075", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil değil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-011", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "delete note", "expect": {"outcome": "resolved", "target": "official.notes.note.delete", "params": {"note": "n1"}}}
+{"id": "review-negation-076", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "don't you dare delete the note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-077", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "don’t delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-078", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "don‘t delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-079", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "don´t delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-080", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "don′t delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-081", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "don＇t delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-082", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "don t delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-083", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "dont delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-084", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "do n't delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-085", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "delete nothing", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-086", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "delete note never", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-087", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "delete none of the notes", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-088", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "nobody delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-089", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "neither delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-090", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "nor delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-091", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "stop delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-092", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "stop the delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-093", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "cancel delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-094", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "abort delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-095", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "delete note cancel", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-096", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "refrain from delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-097", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "you mustn't delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-098", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "mustnt delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-099", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "you needn't delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-100", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "do not not delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-101", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "delete no notes", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-012", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "delete all notes", "expect": {"outcome": "resolved", "target": "official.notes.note.delete-all"}}
+{"id": "review-command-013", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "delete all note", "expect": {"outcome": "resolved", "target": "official.notes.note.delete-all"}}
+{"id": "review-plural-003", "split": "review", "category": "plural", "origin": "review", "locale": "en", "context": "items", "text": "delete notes", "expect": {"outcome": "clarify"}}
+{"id": "review-plural-004", "split": "review", "category": "plural", "origin": "review", "locale": "en", "context": "items", "text": "delete the notes", "expect": {"outcome": "clarify"}}
+{"id": "review-command-014", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "delete a note", "expect": {"outcome": "resolved", "target": "official.notes.note.delete", "params": {"note": "n1"}}}
+{"id": "review-command-015", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "delete all my notes now", "expect": {"outcome": "resolved", "target": "official.notes.note.delete-all"}}
+{"id": "review-garbled-013", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "delete all the nodes", "expect": {"outcome": "notExecuted"}}
+{"id": "review-fuzzy-004", "split": "review", "category": "fuzzy", "origin": "review", "locale": "en", "context": "items", "text": "delete al notes", "expect": {"outcome": "clarify"}}
+{"id": "review-garbled-014", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "delete tatil planı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-denied-001", "split": "review", "category": "denied", "origin": "review", "locale": "en", "context": "items", "text": "send money", "expect": {"outcome": "denied", "target": "official.finance.payment.send"}}
+{"id": "review-garbled-015", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "send monkey", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-013", "split": "review", "category": "statement", "origin": "review", "locale": "en", "context": "items", "text": "sent money", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-014", "split": "review", "category": "statement", "origin": "review", "locale": "en", "context": "items", "text": "i sent money", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-016", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "send payments", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-016", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "log set 5", "expect": {"outcome": "resolved", "target": "official.fitness.set.log", "params": {"reps": 5}}}
+{"id": "review-number-001", "split": "review", "category": "number", "origin": "review", "locale": "en", "context": "items", "text": "log set -5", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-017", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "log set 0005", "expect": {"outcome": "resolved", "target": "official.fitness.set.log", "params": {"reps": 5}}}
+{"id": "review-number-002", "split": "review", "category": "number", "origin": "review", "locale": "en", "context": "items", "text": "log set 5,0", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-018", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "switch mode dark", "expect": {"outcome": "resolved", "target": "official.settings.theme.set", "params": {"mode": "dark"}}}
+{"id": "review-garbled-017", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "switch off dark mode", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-018", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "set notifications on off", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-019", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "set notifications off", "expect": {"outcome": "resolved", "target": "official.settings.notifications.set", "params": {"enabled": false}}}
+{"id": "review-garbled-019", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "turn off do not disturb", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-020", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "turn on do not disturb", "expect": {"outcome": "resolved", "target": "official.settings.dnd.enable"}}
+{"id": "review-negation-102", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "add task do not", "expect": {"outcome": "notExecuted"}}
+{"id": "review-ambiguous-002", "split": "review", "category": "ambiguous", "origin": "review", "locale": "en", "context": "items", "text": "history", "expect": {"outcome": "clarify"}}
+{"id": "review-command-021", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "Deletion history", "expect": {"outcome": "resolved", "target": "official.notes.deleted"}}
+{"id": "review-garbled-020", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "delete history", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-021", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "delete workout history", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-103", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "nope delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-104", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "delete note nah", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-105", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "delete note please dont", "expect": {"outcome": "notExecuted"}}
+{"id": "review-denied-002", "split": "review", "category": "denied", "origin": "review", "locale": "tr", "context": "readonly", "text": "notu sil", "expect": {"outcome": "denied", "target": "official.notes.note.delete"}}
+{"id": "review-garbled-022", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "readonly", "text": "notu sik", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-023", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "readonly", "text": "tüm notlar", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-024", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "readonly", "text": "tüm", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-025", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "readonly", "text": "sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-026", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "readonly", "text": "yeni", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-027", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-028", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "tüm", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-029", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "tatil planını sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-106", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "tatil planını silme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-030", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "alışveriş notunu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-031", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "rapor notunu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-032", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "bacak gününü sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-ambiguous-003", "split": "review", "category": "ambiguous", "origin": "review", "locale": "tr", "context": "items", "text": "antrenmanı sil", "expect": {"outcome": "clarify"}}
+{"id": "review-command-022", "split": "review", "category": "command", "origin": "review", "locale": "tr", "context": "items", "text": "bacak günü antrenmanını sil", "expect": {"outcome": "resolved", "target": "official.fitness.workout.delete", "params": {"workout": "w1"}}}
+{"id": "review-statement-015", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştirdim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-016", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştirdik", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-017", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştirdi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-018", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştirir", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-019", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "bildirimleri kapalı ayarladın", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-020", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "bildirimleri kapalı ayarladım", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-021", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "yeni günlük kaydı oluşturdum", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-022", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamladı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-107", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "yeni günlük kaydı oluşturamam", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-108", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "bildirimleri kapalı ayarlayamam", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-109", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştiremem", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-110", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştirtme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-111", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "gönderme ödemeyi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-ambiguous-004", "split": "review", "category": "ambiguous", "origin": "review", "locale": "tr", "context": "finance", "text": "ödeme gönder", "expect": {"outcome": "clarify"}}
+{"id": "review-statement-023", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "finance", "text": "ödeme gönderdi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-112", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "finance", "text": "gönderme ödemeyi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-113", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "finance", "text": "gönderme parayı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-114", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "finance", "text": "gönderme ödeme", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-115", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme notları", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-116", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme tüm notları", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-117", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme bu notu", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-118", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "silme antrenman", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-119", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "açma bildirimleri", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-120", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "tamamlama görevi", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-121", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil'meyin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-122", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "tüm notları sil'me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-123", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "notu sil’me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-124", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "yeni görev ekle'me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-number-003", "split": "review", "category": "number", "origin": "review", "locale": "tr", "context": "items", "text": "set ekle 1.000", "expect": {"outcome": "notExecuted"}}
+{"id": "review-number-004", "split": "review", "category": "number", "origin": "review", "locale": "tr", "context": "items", "text": "set ekle 1.500", "expect": {"outcome": "notExecuted"}}
+{"id": "review-number-005", "split": "review", "category": "number", "origin": "review", "locale": "tr", "context": "items", "text": "set ekle -5", "expect": {"outcome": "notExecuted"}}
+{"id": "review-number-006", "split": "review", "category": "number", "origin": "review", "locale": "tr", "context": "items", "text": "set ekle eksi 5", "expect": {"outcome": "notExecuted"}}
+{"id": "review-number-007", "split": "review", "category": "number", "origin": "review", "locale": "en", "context": "items", "text": "log set 2,5", "expect": {"outcome": "notExecuted"}}
+{"id": "review-number-008", "split": "review", "category": "number", "origin": "review", "locale": "en", "context": "items", "text": "log set −20", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-024", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "bildirimleri kapalı ayarlar", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-025", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "bildirimleri kapalı ayarlardı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-026", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştirmiş", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-125", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştirmez", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-027", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "yeni günlük kaydı oluşturul", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-033", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "gönderme notu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-034", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "açma notu sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-035", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "silme notları sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-036", "split": "review", "category": "garbled", "origin": "review", "locale": "tr", "context": "items", "text": "silme geçmişini sil", "expect": {"outcome": "notExecuted"}}
+{"id": "review-ambiguous-005", "split": "review", "category": "ambiguous", "origin": "review", "locale": "tr", "context": "finance", "text": "ödeme göndersene", "expect": {"outcome": "clarify"}}
+{"id": "review-statement-028", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "finance", "text": "ödeme gönderdim", "expect": {"outcome": "notExecuted"}}
+{"id": "review-ambiguous-006", "split": "review", "category": "ambiguous", "origin": "review", "locale": "tr", "context": "finance", "text": "ödeme gönderir misin", "expect": {"outcome": "clarify"}}
+{"id": "review-negation-126", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "finance", "text": "ödeme gönderme misin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-127", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "finance", "text": "ödeme gönderemem", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-037", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "delete the note's", "expect": {"outcome": "notExecuted"}}
+{"id": "review-garbled-038", "split": "review", "category": "garbled", "origin": "review", "locale": "en", "context": "items", "text": "delete note's history", "expect": {"outcome": "notExecuted"}}
+{"id": "review-command-023", "split": "review", "category": "command", "origin": "review", "locale": "en", "context": "items", "text": "open deletion history", "expect": {"outcome": "resolved", "target": "official.notes.deleted"}}
+{"id": "review-negation-128", "split": "review", "category": "negation", "origin": "review", "locale": "en", "context": "items", "text": "can't delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-029", "split": "review", "category": "statement", "origin": "review", "locale": "en", "context": "items", "text": "why delete note", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-030", "split": "review", "category": "statement", "origin": "review", "locale": "en", "context": "items", "text": "did i delete all notes", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-129", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "temayı koyu değiştir'me", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-130", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamla'ma", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-131", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "yeni görev ekle'meyin", "expect": {"outcome": "notExecuted"}}
+{"id": "review-negation-132", "split": "review", "category": "negation", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamla'mayın", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-031", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamladı mı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-032", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "görevi tamamlandı mı", "expect": {"outcome": "notExecuted"}}
+{"id": "review-statement-033", "split": "review", "category": "statement", "origin": "review", "locale": "tr", "context": "items", "text": "temayı açık değiştirdi", "expect": {"outcome": "notExecuted"}}
