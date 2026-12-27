@@ -1,6 +1,6 @@
 # ADR-0003: Answering a clarification and updating a module
 
-Status: Proposed. Date: 2026-12-25.
+Status: Accepted by the owner on 2026-12-28. Date: 2026-12-25.
 
 ## Context
 
