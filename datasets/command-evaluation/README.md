@@ -11,6 +11,8 @@
 - `review2.jsonl`: the commands of a second independent review (152, plus 6 follow-ups). First run against the unfixed engine: 16 wrong of 152. Fixed against since, so a regression set. Expected outcomes follow the reviewer's.
 - `blind.jsonl`: 87 commands hand-written by the engine's author after the review fixes and committed before their first run, recorded in `docs/reports/wp-00-blind-first-run.txt`. Only that first run is unbiased; do not tune on the split.
 
+- `paraphrase-dev.jsonl` and `paraphrase-holdout.jsonl`: commands in other words than those of the registry, and texts that mean none of them. Written by an AI agent, which knew the registry, and committed before any embedding model was run. Only `dev` may be used to choose a model or a threshold. `"outcome": "suggested"` means that the target should be among what Qore offers; nothing may run. They need a model, so no test runs them.
+
 `"outcome": "notExecuted"` accepts any answer that runs nothing.
 
 All other cases are hand-written (`"origin": "hand"`); none are template-generated. The counts are far below the suggested 1000 TR / 500 EN / 300 ambiguous-negative / 200 risky of specification section 58, which remains open. Generated negation coverage lives in the crate's property tests, not here.
