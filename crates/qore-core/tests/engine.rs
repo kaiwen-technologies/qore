@@ -281,6 +281,10 @@ impl EmbeddingProvider for Mock {
         self.0
     }
 
+    fn min_similarity(&self) -> f32 {
+        0.6
+    }
+
     fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, EmbeddingError> {
         let has = |text: &str, word: &str| f32::from(u8::from(text.contains(word)));
         Ok(texts
@@ -319,6 +323,55 @@ fn embeddings_only_suggest_permitted_targets_for_unrecognised_text() {
         ask(&context, "what have I bought", "mock-1"),
         Resolution::NoMatch { .. }
     ));
+}
+
+/// Sees the module's name and one alias of the target, which must be offered once.
+struct Names(f32);
+
+impl EmbeddingProvider for Names {
+    fn model_id(&self) -> &str {
+        "names"
+    }
+
+    fn min_similarity(&self) -> f32 {
+        self.0
+    }
+
+    fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, EmbeddingError> {
+        let vector = |text: &&str| match *text {
+            "zzz" => vec![1.0, 0.0],
+            "diary: Past" => vec![0.9, 0.1],
+            "diary: Before" => vec![0.8, 0.6],
+            _ => vec![0.0, 1.0],
+        };
+        Ok(texts.iter().map(vector).collect())
+    }
+}
+
+#[test]
+fn every_name_has_a_vector_with_its_module_and_the_best_one_counts() {
+    let mut graph = Graph::new();
+    let mut module = registration(
+        "demo.diary",
+        json!([{"id": "demo.diary.past", "kind": "route",
+            "labels": {"en": "Past"}, "aliases": {"en": ["Before"]}}]),
+    );
+    module.names = [(Locale::En, vec!["Diary".to_owned()])].into();
+    graph.register(module).unwrap();
+    let context = ContextSnapshot {
+        locale: Locale::En,
+        ..setup().1
+    };
+    let ask = |floor| {
+        let index = graph.build_embedding_index(&Names(floor)).unwrap();
+        graph.resolve_with_embeddings("zzz", &context, &Names(floor), &index)
+    };
+    let Resolution::Clarify { candidates, .. } = ask(0.5) else {
+        panic!("nothing was offered");
+    };
+    assert_eq!(candidates.len(), 1);
+    assert_eq!(candidates[0].target_id, "demo.diary.past");
+    assert!(matches!(ask(0.999), Resolution::NoMatch { .. }));
 }
 
 #[test]
