@@ -1,6 +1,6 @@
 # ADR-0002: Lexical matching and the embedding tier
 
-Status: Accepted. Date: 2026-12-24.
+Status: Accepted. Date: 2026-12-24. ADR-0004 replaces the similarity floor and records the first measurement of real models.
 
 ## Decision
 

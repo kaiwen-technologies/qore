@@ -17,8 +17,6 @@ const MAX_CANDIDATES: usize = 5;
 /// With more items than this no entity is picked, by name or by selection.
 const MAX_ITEMS: usize = 1_000;
 const MAX_LABEL_CHARS: usize = 200;
-/// Uncalibrated: no real model has been evaluated.
-const MIN_SIMILARITY: f32 = 0.6;
 
 /// What a resolution was computed against.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -204,10 +202,13 @@ impl std::error::Error for EmbeddingError {}
 /// A local model supplied by the host. Qore ships none.
 pub trait EmbeddingProvider {
     fn model_id(&self) -> &str;
+    /// Texts whose vectors are less alike than this (cosine) have nothing to do with each other.
+    /// It has to be measured for each model: for one 0.4 is much, for another 0.8 is nothing.
+    fn min_similarity(&self) -> f32;
     fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, EmbeddingError>;
 }
 
-/// Precomputed definition vectors for one model.
+/// One vector for every name of a definition, for one model.
 pub struct EmbeddingIndex {
     model_id: String,
     vectors: Vec<(Locale, String, Vec<f32>)>,
@@ -987,19 +988,21 @@ impl Graph {
         for (id, entry) in &self.entries {
             let definition = &entry.definition;
             for (&locale, label) in &definition.labels {
-                let mut text = label.clone();
-                for extra in definition
-                    .aliases
-                    .get(&locale)
+                // Many labels, such as "History", say little without their module.
+                let module = self.modules.get(&entry.module_id);
+                let module = module
+                    .and_then(|module| module.names.get(&locale)?.first())
+                    .map(|name| format!("{}: ", name.join(" ")))
+                    .unwrap_or_default();
+                let aliases = definition.aliases.get(&locale).into_iter().flatten();
+                for name in [label]
                     .into_iter()
-                    .flatten()
+                    .chain(aliases)
                     .chain(&definition.description)
                 {
-                    text.push_str(". ");
-                    text.push_str(extra);
+                    keys.push((locale, id.to_string()));
+                    texts.push(format!("{module}{name}"));
                 }
-                keys.push((locale, id.to_string()));
-                texts.push(text);
             }
         }
         let borrowed: Vec<&str> = texts.iter().map(String::as_str).collect();
@@ -1046,6 +1049,7 @@ impl Graph {
         let Some(query) = query.first() else {
             return lexical;
         };
+        let floor = provider.min_similarity();
         let mut scored: Vec<(f32, &Entry)> = index
             .vectors
             .iter()
@@ -1053,7 +1057,7 @@ impl Graph {
             .filter_map(|(_, id, vector)| {
                 let entry = self.entries.get(id.as_str())?;
                 let score = cosine(query, vector);
-                (score >= MIN_SIMILARITY && self.present(entry) && Self::permitted(entry, context))
+                (score >= floor && self.present(entry) && Self::permitted(entry, context))
                     .then_some((score, entry))
             })
             .collect();
@@ -1064,6 +1068,9 @@ impl Graph {
             b.0.total_cmp(&a.0)
                 .then_with(|| a.1.definition.id.cmp(&b.1.definition.id))
         });
+        // The best of its names counts.
+        let mut seen = HashSet::new();
+        scored.retain(|(_, entry)| seen.insert(entry.definition.id.as_str()));
         Resolution::Clarify {
             reason: ClarifyReason::Semantic,
             candidates: scored

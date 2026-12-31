@@ -12,6 +12,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: SemVer.
 - `stdio-host` example: the engine behind JSON lines.
 - Version 1 JSON Schemas, TypeScript types and fixtures in `packages/contracts`.
 - Independent `cli-host` example, synthetic command corpus, evaluation runner and latency benchmark.
+- Commands in other words in the corpus, and a measurement of five embedding models (ADR-0004).
+
+### Changed
+- `EmbeddingProvider` names its own `min_similarity`, and every name of a target has a vector of its own.
 
 ### Fixed
 - The plain form of a name alone ("not", "görev", "note") asks instead of opening the page with the inflected name.
